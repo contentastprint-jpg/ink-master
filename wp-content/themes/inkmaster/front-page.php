@@ -37,7 +37,7 @@ $categories = [
             <div class="hero-original-visual">
                 <span class="hero-orbit hero-orbit-one"></span>
                 <span class="hero-orbit hero-orbit-two"></span>
-                <img src="<?php echo esc_url($img . 'ink.png'); ?>" alt="Чернила InkMaster" width="600" height="1037">
+                <img src="<?php echo esc_url($img . 'ink.png'); ?>" alt="Чернила InkMaster" width="600" height="1037" fetchpriority="high" decoding="async">
                 <a class="hero-picker-card" href="<?php echo esc_url(home_url('/podbor-po-printeru/')); ?>">
                     <span>Не знаете артикул?</span>
                     <strong>Найдём по модели<br>вашего принтера</strong>

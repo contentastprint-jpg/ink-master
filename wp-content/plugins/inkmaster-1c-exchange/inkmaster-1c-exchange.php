@@ -2,7 +2,7 @@
 /**
  * Plugin Name: InkMaster 1C Exchange
  * Description: Обмен данными между WooCommerce и 1С:Предприятие 8.3: товары, цены, остатки, заказы. REST API (JSON) + протокол CommerceML (обмен с сайтом).
- * Version: 1.0.0
+ * Version: 1.0.3
  * Requires Plugins: woocommerce
  */
 
@@ -26,11 +26,17 @@ class InkMaster_1C_Exchange {
         register_rest_route(self::NS, '/info', [
             'methods' => 'GET', 'permission_callback' => [$this, 'auth'],
             'callback' => function () {
+                $orders = wc_get_orders([
+                    'status' => ['processing', 'on-hold'],
+                    'limit' => 1,
+                    'paginate' => true,
+                    'return' => 'ids',
+                ]);
                 return [
                     'site' => home_url(),
-                    'version' => '1.0.0',
+                    'version' => '1.0.3',
                     'products' => (int) wp_count_posts('product')->publish,
-                    'orders_processing' => (int) wc_get_orders(['status' => ['processing', 'on-hold'], 'limit' => -1, 'return' => 'ids', 'count_total' => true])->total ?? 0,
+                    'orders_processing' => (int) $orders->total,
                     'gmt_time' => current_time('mysql', true),
                 ];
             },
@@ -50,22 +56,24 @@ class InkMaster_1C_Exchange {
                     $args['date_query'] = [['column' => 'post_modified_gmt',
                         'after' => gmdate('Y-m-d H:i:s', strtotime($r->get_param('modified_since'))), 'inclusive' => false]];
                 }
+                $query = new WP_Query($args);
                 $out = [];
-                foreach (get_posts($args) as $p) {
+                foreach ($query->posts as $p) {
                     $id = $p->ID;
+                    $product = wc_get_product($id);
                     $out[] = [
                         'id' => $id,
-                        'sku' => get_post_meta($id, '_sku', true),
+                        'sku' => $product ? $product->get_sku() : get_post_meta($id, '_sku', true),
                         'name' => $p->post_title,
-                        'price' => (float) get_post_meta($id, '_regular_price', true),
-                        'stock_status' => get_post_meta($id, '_stock_status', true),
-                        'stock_quantity' => (float) get_post_meta($id, '_stock', true),
+                        'price' => $product ? (float) $product->get_price() : (float) get_post_meta($id, '_price', true),
+                        'stock_status' => $product ? $product->get_stock_status() : get_post_meta($id, '_stock_status', true),
+                        'stock_quantity' => $product ? (float) $product->get_stock_quantity() : (float) get_post_meta($id, '_stock', true),
                         'modified_gmt' => $p->post_modified_gmt,
                         'categories' => wp_get_post_terms($id, 'product_cat', ['fields' => 'names']),
                         'permalink' => get_permalink($id),
                     ];
                 }
-                return ['total' => (int) $GLOBALS['wp_query']->found_posts ?: count($out), 'items' => $out];
+                return ['total' => (int) $query->found_posts, 'items' => $out];
             },
         ]);
 
@@ -171,7 +179,7 @@ class InkMaster_1C_Exchange {
                     }
                     $out[] = [
                         'id' => $o->get_id(),
-                        'number' => $o->get_number(),
+                        'number' => $o->get_order_number(),
                         'date' => $o->get_date_created()->date('Y-m-d H:i:s'),
                         'status' => $o->get_status(),
                         'customer' => ['name' => $o->get_billing_first_name() . ' ' . $o->get_billing_last_name(),
@@ -218,6 +226,11 @@ class InkMaster_1C_Exchange {
         if (!is_user_logged_in()) {
             $usr = $_SERVER['PHP_AUTH_USER'] ?? ''; $pwd = $_SERVER['PHP_AUTH_PW'] ?? '';
             $user = $usr ? wp_authenticate($usr, $pwd) : false;
+            if ((!$user || is_wp_error($user)) && function_exists('wp_authenticate_application_password')) {
+                add_filter('application_password_is_api_request', '__return_true');
+                $user = wp_authenticate_application_password(null, $usr, $pwd);
+                remove_filter('application_password_is_api_request', '__return_true');
+            }
             if (!$user || is_wp_error($user) || !user_can($user, 'manage_woocommerce')) {
                 header('WWW-Authenticate: Basic realm="1C Exchange"'); status_header(401);
                 echo 'failure\nAuthentication required'; exit;
@@ -285,7 +298,7 @@ class InkMaster_1C_Exchange {
         foreach ($orders as $o) {
             $x->startElement('Документ');
             $x->writeElement('Ид', $o->get_id());
-            $x->writeElement('Номер', $o->get_number());
+            $x->writeElement('Номер', $o->get_order_number());
             $x->writeElement('Дата', $o->get_date_created()->date('Y-m-d'));
             $x->writeElement('ХозОперация', 'Заказ товара');
             $x->writeElement('Роль', 'Продавец');

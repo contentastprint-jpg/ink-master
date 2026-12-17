@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('INKMASTER_VERSION', '1.3.2');
+define('INKMASTER_VERSION', '1.3.3');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('inkmaster');
@@ -330,3 +330,47 @@ add_action('rest_api_init', function () {
         },
     ]);
 });
+
+
+add_action('wp_head', function () {
+    $description = '';
+    $url = home_url('/');
+    $image = get_template_directory_uri() . '/assets/img/logo.png';
+    if (is_front_page()) {
+        $description = 'Картриджи, чернила и комплектующие для принтеров и МФУ. Подбор по модели устройства, заправка картриджей, сервис и доставка по России.';
+    } elseif (is_singular('product')) {
+        $description = get_the_excerpt() ?: sprintf('%s — характеристики, совместимость, цена и варианты покупки в InkMaster.', get_the_title());
+        $url = get_permalink();
+        if (has_post_thumbnail()) $image = get_the_post_thumbnail_url(get_the_ID(), 'large');
+    } elseif (is_tax(['product_cat', 'brand'])) {
+        $term = get_queried_object();
+        $description = $term->description ?: sprintf('%s — каталог товаров InkMaster с ценами, характеристиками и совместимостью.', $term->name);
+        $url = get_term_link($term);
+    } elseif (is_page()) {
+        $description = get_the_excerpt() ?: wp_trim_words(wp_strip_all_tags(get_post_field('post_content', get_the_ID())), 24);
+        $url = get_permalink();
+    }
+    $description = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags($description)));
+    if ($description) echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
+    if ($description && !is_search()) {
+        echo '<meta property="og:title" content="' . esc_attr(wp_get_document_title()) . '">' . "\n";
+        echo '<meta property="og:description" content="' . esc_attr($description) . '">' . "\n";
+        echo '<meta property="og:url" content="' . esc_url($url) . '">' . "\n";
+        echo '<meta property="og:image" content="' . esc_url($image) . '">' . "\n";
+    }
+    if (is_search()) echo '<meta name="robots" content="noindex,follow">' . "\n";
+}, 1);
+
+add_action('wp_head', function () {
+    if (!is_front_page()) return;
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => 'InkMaster',
+        'url' => home_url('/'),
+        'logo' => get_template_directory_uri() . '/assets/img/logo.png',
+        'email' => 'info@ink-master.ru',
+        'telephone' => '+7 925 945 5565',
+    ];
+    echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+}, 2);
