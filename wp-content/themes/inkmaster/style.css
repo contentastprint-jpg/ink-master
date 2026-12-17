@@ -152,6 +152,12 @@ img { max-width: 100%; height: auto; }
 .product-sku { color: var(--ink-gray); font-size: 13px; }
 .product-info h1 { font-size: 28px; margin: 8px 0 12px; }
 .product-price { font-size: 26px; font-weight: 800; color: var(--ink-black); margin-bottom: 20px; }
+.product-reference {
+  display: inline-block; background: var(--ink-light); border: 1px dashed var(--ink-border);
+  color: var(--ink-gray); font-size: 14px; padding: 8px 14px; border-radius: 8px; margin-bottom: 20px;
+}
+.product-ref-sm { color: var(--ink-gray); font-size: 12.5px; font-style: italic; margin-bottom: 10px; }
+.product-more-link { margin-top: auto; font-weight: 700; font-size: 14px; color: var(--ink-cyan-dark); }
 .product-compat { margin-top: 26px; border-top: 1px solid var(--ink-border); padding-top: 18px; }
 .product-compat h4 { margin: 0 0 6px; }
 

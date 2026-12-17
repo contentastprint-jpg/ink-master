@@ -29,8 +29,14 @@ $links = [
             <div class="product-info">
                 <?php if ($sku) : ?><div class="product-sku">Артикул: <?php echo esc_html($sku); ?></div><?php endif; ?>
                 <h1><?php the_title(); ?></h1>
-                <?php if ($price) : ?><div class="product-price"><?php echo esc_html($price); ?> ₽</div><?php endif; ?>
+                <?php if ($price) : ?>
+                    <div class="product-price"><?php echo esc_html($price); ?> ₽</div>
+                <?php else : ?>
+                    <div class="product-reference">Справочная карточка: цену и наличие уточняйте у менеджера</div>
+                <?php endif; ?>
 
+                <?php $has_links = array_filter(array_column($links, 'url')); ?>
+                <?php if ($has_links) : ?>
                 <div class="buy-buttons">
                     <?php foreach ($links as $l) :
                         if (!$l['url']) continue; ?>
@@ -38,6 +44,7 @@ $links = [
                            target="_blank" rel="noopener nofollow"><?php echo esc_html($l['label']); ?></a>
                     <?php endforeach; ?>
                 </div>
+                <?php endif; ?>
 
                 <?php if ($compatible) : ?>
                     <div class="product-compat">

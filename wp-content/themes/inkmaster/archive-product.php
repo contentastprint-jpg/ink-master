@@ -32,14 +32,21 @@ get_header();
                             <?php if (has_post_thumbnail()) : the_post_thumbnail('medium'); else : ?><span>InkMaster</span><?php endif; ?>
                         </a>
                         <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
-                        <?php if ($price) : ?><div class="product-price"><?php echo esc_html($price); ?> ₽</div><?php endif; ?>
+                        <?php if ($price) : ?>
+                            <div class="product-price"><?php echo esc_html($price); ?> ₽</div>
+                        <?php else : ?>
+                            <div class="product-ref-sm">Справочная карточка</div>
+                        <?php endif; ?>
+                        <?php if ($ozon || $wb || $ym || $own) : ?>
                         <div class="buy-buttons buy-buttons-sm">
                             <?php if ($ozon) : ?><a class="buy-btn btn-ozon" href="<?php echo esc_url($ozon); ?>" target="_blank" rel="noopener nofollow">Ozon</a><?php endif; ?>
                             <?php if ($wb) : ?><a class="buy-btn btn-wb" href="<?php echo esc_url($wb); ?>" target="_blank" rel="noopener nofollow">Wildberries</a><?php endif; ?>
                             <?php if ($ym) : ?><a class="buy-btn btn-ym" href="<?php echo esc_url($ym); ?>" target="_blank" rel="noopener nofollow">Яндекс.Маркет</a><?php endif; ?>
                             <?php if ($own) : ?><a class="buy-btn btn-own" href="<?php echo esc_url($own); ?>" target="_blank" rel="noopener nofollow">ink-master</a><?php endif; ?>
-                            <?php if (!$ozon && !$wb && !$ym && !$own) : ?><a class="buy-btn btn-own" href="<?php the_permalink(); ?>">Подробнее</a><?php endif; ?>
                         </div>
+                        <?php else : ?>
+                            <a class="product-more-link" href="<?php the_permalink(); ?>">Совместимость →</a>
+                        <?php endif; ?>
                     </article>
                 <?php endwhile; ?>
             </div>
