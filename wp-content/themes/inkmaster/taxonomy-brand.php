@@ -21,11 +21,14 @@ get_header();
         <?php if (have_posts()) : ?>
             <div class="product-grid">
                 <?php while (have_posts()) : the_post();
-                    $price = get_post_meta(get_the_ID(), '_price', true);
+                    $price      = get_post_meta(get_the_ID(), '_price', true);
+                    $assortment = get_post_meta(get_the_ID(), '_assortment', true);
+                    $in_assortment = $assortment === '' || $assortment === 'В наличии' || $assortment === 'Под заказ';
                     $ozon  = get_post_meta(get_the_ID(), '_link_ozon', true);
                     $wb    = get_post_meta(get_the_ID(), '_link_wb', true);
                     $ym    = get_post_meta(get_the_ID(), '_link_ym', true);
                     $own   = get_post_meta(get_the_ID(), '_link_own', true);
+                    $show_buy = $in_assortment && ($ozon || $wb || $ym || $own);
                 ?>
                     <article class="product-tile">
                         <a class="product-tile-img" href="<?php the_permalink(); ?>">
@@ -34,10 +37,13 @@ get_header();
                         <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
                         <?php if ($price) : ?>
                             <div class="product-price"><?php echo esc_html($price); ?> ₽</div>
-                        <?php else : ?>
+                        <?php endif; ?>
+                        <?php if ($assortment && !$in_assortment) : ?>
+                            <div class="product-ref-sm">Нет в наличии · справочная карточка</div>
+                        <?php elseif (!$show_buy) : ?>
                             <div class="product-ref-sm">Справочная карточка</div>
                         <?php endif; ?>
-                        <?php if ($ozon || $wb || $ym || $own) : ?>
+                        <?php if ($show_buy) : ?>
                         <div class="buy-buttons buy-buttons-sm">
                             <?php if ($ozon) : ?><a class="buy-btn btn-ozon" href="<?php echo esc_url($ozon); ?>" target="_blank" rel="noopener nofollow">Ozon</a><?php endif; ?>
                             <?php if ($wb) : ?><a class="buy-btn btn-wb" href="<?php echo esc_url($wb); ?>" target="_blank" rel="noopener nofollow">Wildberries</a><?php endif; ?>

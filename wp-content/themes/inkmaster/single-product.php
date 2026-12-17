@@ -10,15 +10,19 @@ $price      = get_post_meta(get_the_ID(), '_price', true);
 $props_json = get_post_meta(get_the_ID(), '_props', true);
 $props      = $props_json ? json_decode($props_json, true) : [];
 $compatible = get_post_meta(get_the_ID(), '_compatible', true);
-$stock      = get_post_meta(get_the_ID(), '_stock_status', true);
+$assortment = get_post_meta(get_the_ID(), '_assortment', true); // В наличии | Под заказ | Нет в наличии
 $brand      = get_post_meta(get_the_ID(), 'inkmaster_brand', true);
+// в ассортименте = продаётся (кнопки «Купить»); вне ассортимента = справочная карточка
+$in_assortment = $assortment === '' || $assortment === 'В наличии' || $assortment === 'Под заказ';
+$availability_label = $assortment ?: 'В наличии';
+$avail_class = $in_assortment ? ($assortment === 'Под заказ' ? 'is-order' : 'is-in') : 'is-out';
 $links = [
     'ozon' => ['label' => 'Купить на Ozon',          'url' => get_post_meta(get_the_ID(), '_link_ozon', true), 'cls' => 'btn-ozon'],
     'wb'   => ['label' => 'Купить на Wildberries',   'url' => get_post_meta(get_the_ID(), '_link_wb', true),   'cls' => 'btn-wb'],
     'ym'   => ['label' => 'Купить на Яндекс.Маркет', 'url' => get_post_meta(get_the_ID(), '_link_ym', true),   'cls' => 'btn-ym'],
     'own'  => ['label' => 'Купить на ink-master',    'url' => get_post_meta(get_the_ID(), '_link_own', true),  'cls' => 'btn-own'],
 ];
-$has_links = array_filter(array_column($links, 'url'));
+$has_links = $in_assortment && array_filter(array_column($links, 'url'));
 $in_stock = $stock !== 'outofstock';
 ?>
 <main class="section product-page">
@@ -52,13 +56,16 @@ $in_stock = $stock !== 'outofstock';
                     <?php if ($brand) : ?><span class="product-brand-tag"><?php echo esc_html($brand); ?></span><?php endif; ?>
                 </div>
 
-                <div class="product-availability <?php echo $in_stock ? 'is-in' : 'is-out'; ?>">
-                    <span class="dot"></span><?php echo $in_stock ? 'В наличии' : 'Нет в наличии'; ?>
+                <div class="product-availability <?php echo esc_attr($avail_class); ?>">
+                    <span class="dot"></span><?php echo esc_html($availability_label); ?>
                 </div>
 
                 <?php if ($price) : ?>
                     <div class="product-price"><?php echo esc_html($price); ?> ₽</div>
-                <?php else : ?>
+                <?php endif; ?>
+                <?php if (!$in_assortment) : ?>
+                    <div class="product-reference">Позиция отсутствует в ассортименте — карточка носит справочный характер</div>
+                <?php elseif (!$price) : ?>
                     <div class="product-reference">Справочная карточка: цену и наличие уточняйте у менеджера</div>
                 <?php endif; ?>
 

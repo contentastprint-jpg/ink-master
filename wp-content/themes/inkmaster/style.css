@@ -164,6 +164,8 @@ img { max-width: 100%; height: auto; }
 .product-availability .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .product-availability.is-in { color: #1a9e46; }
 .product-availability.is-in .dot { background: #1a9e46; }
+.product-availability.is-order { color: var(--ink-cyan-dark); }
+.product-availability.is-order .dot { background: var(--ink-cyan); }
 .product-availability.is-out { color: #c0392b; }
 .product-availability.is-out .dot { background: #c0392b; }
 .product-price { font-size: 30px; font-weight: 800; margin-bottom: 20px; }
