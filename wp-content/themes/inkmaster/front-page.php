@@ -68,7 +68,7 @@ get_header();
 
                 <article class="dir-card">
                     <div class="dir-icon"><?php echo inkmaster_icon('wrench'); ?></div>
-                    <h3><a href="<?php echo esc_url(home_url('/servis-orbtehniki')); ?>">Сервис и обслуживание оргтехники</a></h3>
+                    <h3><a href="<?php echo esc_url(home_url('/servis-orgtehniki')); ?>">Сервис и обслуживание оргтехники</a></h3>
                     <p>
                         Диагностика, ремонт и регламентное обслуживание принтеров, МФУ и копиров
                         для офисов любого масштаба.
@@ -78,7 +78,7 @@ get_header();
                         <li>абонентское обслуживание для компаний;</li>
                         <li>прозрачная смета до начала работ.</li>
                     </ul>
-                    <a class="dir-more" href="<?php echo esc_url(home_url('/servis-orbtehniki')); ?>">Подробнее об услуге →</a>
+                    <a class="dir-more" href="<?php echo esc_url(home_url('/servis-orgtehniki')); ?>">Подробнее об услуге →</a>
                 </article>
             </div>
         </div>
