@@ -215,6 +215,16 @@ img { max-width: 100%; height: auto; }
 .product-tile h3 a { color: var(--ink-black); }
 .product-tile .product-price { font-size: 19px; margin-bottom: 12px; }
 
+/* ---------- Обложка категории ---------- */
+.cat-header { display: flex; gap: 24px; align-items: center; margin-bottom: 28px; }
+.cat-cover {
+  width: 180px; height: 130px; flex: 0 0 180px; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid var(--ink-border); border-radius: var(--radius); overflow: hidden;
+}
+.cat-cover img { max-height: 118px; width: auto; object-fit: contain; }
+.cat-heading .section-title { margin-bottom: 6px; }
+.cat-desc { color: var(--ink-gray); max-width: 640px; }
+
 /* ---------- Подбор по принтеру ---------- */
 .brand-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .brand-chip {
@@ -264,6 +274,7 @@ img { max-width: 100%; height: auto; }
 }
 
 @media (max-width: 560px) {
+  .cat-header { flex-direction: column; align-items: flex-start; gap: 14px; }
   .header-top .container { flex-direction: column; gap: 2px; padding: 6px 20px; text-align: center; }
   .dir-card { padding: 22px 18px; }
   .cat-tile { padding: 16px 12px; font-size: 14px; }

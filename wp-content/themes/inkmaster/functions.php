@@ -58,6 +58,10 @@ add_action('init', function () {
         'rewrite' => ['slug' => 'brand'],
         'show_in_rest' => true,
     ]);
+    // обложки категорий (для обмена с 1С и REST)
+    register_term_meta('product_cat', 'thumbnail_id', [
+        'type' => 'integer', 'single' => true, 'show_in_rest' => true,
+    ]);
 });
 
 /** Мета-поля товара */

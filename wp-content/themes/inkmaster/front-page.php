@@ -122,12 +122,12 @@ get_header();
             <h2 class="section-title"><span class="title-accent">Популярные категории</span></h2>
             <p class="section-sub">Перейдите в нужный раздел или воспользуйтесь поиском по модели принтера.</p>
             <div class="cat-grid">
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/kartridzhi-lazernye/')); ?>">Лазерные картриджи<small>HP, Canon, Brother, Kyocera</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/kartridzhi-strujnye/')); ?>">Струйные картриджи<small>Epson, Canon, HP, Brother</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/chernila-dlya-printerov/')); ?>">Чернила и тонер<small>для заправки и СНПЧ</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/kartridzhi/')); ?>">Картриджи<small>оригинальные и совместимые</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/zapchasti-dlya-printerov-i-mfu/')); ?>">Запчасти для принтеров и МФУ<small>печки, узлы, ролики</small></a>
                 <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/fotobarabany/')); ?>">Фотобарабаны<small>DK, DR, Imaging Units</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/3d-plastik-i-smoly/')); ?>">Расходники для 3D-печати<small>филаменты PLA, PETG, ABS</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/zapravka-kartridzhej')); ?>">Заправка картриджей<small>с гарантией качества</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/chernila-dlya-printerov/')); ?>">Чернила для принтеров<small>для заправки и СНПЧ</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/product-category/3d-plastik-i-smoly/')); ?>">3D-пластик и смолы<small>PLA, PETG, ABS, фотополимеры</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/zapravka-kartridzhej/')); ?>">Заправка картриджей<small>с гарантией качества</small></a>
             </div>
         </div>
     </section>

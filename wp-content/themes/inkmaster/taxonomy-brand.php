@@ -5,11 +5,23 @@ get_header();
 ?>
 <main class="section">
     <div class="container">
-        <h1 class="section-title"><?php echo esc_html(get_the_archive_title() ? wp_strip_all_tags(get_the_archive_title()) : 'Каталог'); ?></h1>
+        <div class="cat-header">
+            <?php
+            $thumb_id = get_term_meta(get_queried_object_id(), 'thumbnail_id', true);
+            if ($thumb_id) : ?>
+                <div class="cat-cover"><?php echo wp_get_attachment_image($thumb_id, 'medium'); ?></div>
+            <?php endif; ?>
+            <div class="cat-heading">
+                <h1 class="section-title"><?php single_term_title(); ?></h1>
+                <?php if (term_description()) : ?><div class="cat-desc"><?php echo term_description(); ?></div><?php endif; ?>
+            </div>
+        </div>
 
         <?php
-        $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
-        if (!is_wp_error($terms) && $terms) : ?>
+        $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false, 'parent' => get_queried_object_id()]);
+        if (is_wp_error($terms)) $terms = [];
+        if (!$terms) $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false, 'parent' => 0]);
+        if (!is_wp_error($terms) && $terms && is_tax('product_cat') && get_queried_object()->parent == 0) : ?>
             <div class="cat-grid" style="margin:24px 0 40px;">
                 <?php foreach ($terms as $t) : ?>
                     <a class="cat-tile" href="<?php echo esc_url(get_term_link($t)); ?>"><?php echo esc_html($t->name); ?>
