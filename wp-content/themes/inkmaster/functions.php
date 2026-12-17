@@ -62,6 +62,18 @@ add_action('init', function () {
     register_term_meta('product_cat', 'thumbnail_id', [
         'type' => 'integer', 'single' => true, 'show_in_rest' => true,
     ]);
+    // метаполя товара — доступны через REST (обмен с 1С, менеджер)
+    foreach (['_sku', '_price', '_props', '_compatible', '_assortment',
+              '_link_ozon', '_link_wb', '_link_ym', '_link_own'] as $mkey) {
+        register_post_meta('product', $mkey, [
+            'type' => 'string', 'single' => true, 'show_in_rest' => true,
+            'auth_callback' => function () { return current_user_can('edit_posts'); },
+        ]);
+    }
+    register_post_meta('product', 'inkmaster_brand', [
+        'type' => 'string', 'single' => true, 'show_in_rest' => true,
+        'auth_callback' => function () { return current_user_can('edit_posts'); },
+    ]);
 });
 
 /** Мета-поля товара */

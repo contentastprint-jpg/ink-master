@@ -23,7 +23,6 @@ $links = [
     'own'  => ['label' => 'Купить на ink-master',    'url' => get_post_meta(get_the_ID(), '_link_own', true),  'cls' => 'btn-own'],
 ];
 $has_links = $in_assortment && array_filter(array_column($links, 'url'));
-$in_stock = $stock !== 'outofstock';
 ?>
 <main class="section product-page">
     <div class="container">
