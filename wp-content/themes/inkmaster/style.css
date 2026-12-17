@@ -1,0 +1,157 @@
+/*
+Theme Name: InkMaster
+Theme URI: https://ink-master.ru
+Description: Тема интернет-магазина расходных материалов и услуг печати InkMaster. Построена по мотивам юзабилити cartridge.ru, фирменная палитра — из логотипа InkMaster (чёрный, циан, градиент жёлтый→розовый→циан).
+Version: 1.0.0
+Author: InkMaster
+License: GNU General Public License v2 or later
+Text Domain: inkmaster
+*/
+
+:root {
+  --ink-black: #141414;
+  --ink-dark: #1f1f1f;
+  --ink-gray: #6b6b6b;
+  --ink-light: #f5f7f9;
+  --ink-border: #e4e8ec;
+  --ink-cyan: #29abe2;
+  --ink-cyan-dark: #128fc4;
+  --ink-cyan-light: #e6f6fc;
+  --grad-yellow: #fcee21;
+  --grad-pink: #ec008c;
+  --grad-cyan: #29abe2;
+  --grad: linear-gradient(90deg, var(--grad-yellow) 0%, var(--grad-pink) 45%, var(--grad-cyan) 100%);
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(20, 20, 20, .08);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink-black);
+  background: #fff;
+  line-height: 1.6;
+}
+a { color: var(--ink-cyan-dark); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- Шапка ---------- */
+.site-header { background: #fff; border-bottom: 1px solid var(--ink-border); position: sticky; top: 0; z-index: 100; }
+.header-top { background: var(--ink-black); color: #fff; font-size: 13px; }
+.header-top .container { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
+.header-top a { color: #fff; opacity: .85; }
+.header-top a:hover { opacity: 1; }
+.header-main { display: flex; align-items: center; gap: 28px; padding: 14px 0; }
+.site-logo img { max-height: 42px; display: block; }
+.header-search { flex: 1; position: relative; }
+.header-search input {
+  width: 100%; padding: 12px 48px 12px 18px;
+  border: 2px solid var(--ink-cyan); border-radius: 999px;
+  font-size: 15px; outline: none;
+}
+.header-search input:focus { box-shadow: 0 0 0 3px var(--ink-cyan-light); }
+.header-search button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: 0; background: var(--ink-cyan); color: #fff; border-radius: 999px;
+  padding: 8px 18px; font-weight: 600; cursor: pointer;
+}
+.header-search button:hover { background: var(--ink-cyan-dark); }
+.header-contacts { text-align: right; white-space: nowrap; }
+.header-phone { font-size: 19px; font-weight: 700; color: var(--ink-black); display: block; }
+.header-phone:hover { text-decoration: none; color: var(--ink-cyan-dark); }
+.header-contacts small { color: var(--ink-gray); font-size: 12px; }
+.main-nav { border-top: 1px solid var(--ink-border); }
+.main-nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.main-nav a {
+  display: block; padding: 12px 16px; color: var(--ink-black); font-weight: 600; font-size: 15px;
+}
+.main-nav a:hover { color: var(--ink-cyan-dark); text-decoration: none; background: var(--ink-cyan-light); }
+
+/* ---------- Главный баннер ---------- */
+.hero { background: var(--ink-black) url("assets/img/hero-bg.png") center/cover no-repeat; color: #fff; padding: 72px 0 88px; position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--grad); }
+.hero h1 { font-size: 38px; line-height: 1.2; margin: 0 0 14px; max-width: 760px; }
+.hero p.lead { font-size: 18px; opacity: .85; max-width: 640px; margin: 0 0 30px; }
+.hero-search { display: flex; max-width: 680px; background: #fff; border-radius: 999px; padding: 6px; box-shadow: var(--shadow); }
+.hero-search input { flex: 1; border: 0; padding: 12px 20px; font-size: 16px; border-radius: 999px; outline: none; min-width: 0; }
+.hero-search button {
+  border: 0; background: var(--ink-cyan); color: #fff; font-size: 16px; font-weight: 700;
+  padding: 12px 32px; border-radius: 999px; cursor: pointer;
+}
+.hero-search button:hover { background: var(--ink-cyan-dark); }
+.hero-hints { margin-top: 14px; font-size: 13px; opacity: .75; }
+.hero-hints a { color: #fff; text-decoration: underline; text-underline-offset: 3px; margin-right: 12px; }
+
+/* ---------- Секции ---------- */
+.section { padding: 64px 0; }
+.section.alt { background: var(--ink-light); }
+.section-title { font-size: 30px; margin: 0 0 8px; }
+.section-sub { color: var(--ink-gray); margin: 0 0 36px; max-width: 720px; }
+.title-accent { position: relative; display: inline-block; }
+.title-accent::after { content: ""; position: absolute; left: 0; bottom: -8px; width: 72px; height: 4px; border-radius: 2px; background: var(--grad); }
+
+/* ---------- Карточки направлений ---------- */
+.dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.dir-card {
+  background: #fff; border: 1px solid var(--ink-border); border-radius: var(--radius);
+  padding: 30px 28px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.dir-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(20,20,20,.12); }
+.dir-icon { width: 56px; height: 56px; border-radius: 14px; background: var(--ink-cyan-light); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.dir-icon svg { width: 30px; height: 30px; stroke: var(--ink-cyan-dark); }
+.dir-card h3 { margin: 0 0 10px; font-size: 20px; }
+.dir-card h3 a { color: var(--ink-black); }
+.dir-card h3 a:hover { color: var(--ink-cyan-dark); text-decoration: none; }
+.dir-card p { color: var(--ink-gray); font-size: 14.5px; margin: 0 0 14px; }
+.dir-card ul { margin: 0 0 18px; padding-left: 18px; color: var(--ink-gray); font-size: 14.5px; }
+.dir-card ul li { margin-bottom: 6px; }
+.dir-more { margin-top: auto; font-weight: 700; font-size: 14px; color: var(--ink-cyan-dark); }
+
+/* ---------- Преимущества ---------- */
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.feature { background: #fff; border-radius: var(--radius); padding: 26px 24px; border-top: 4px solid var(--ink-cyan); box-shadow: var(--shadow); }
+.feature h4 { margin: 0 0 8px; font-size: 17px; }
+.feature p { margin: 0; color: var(--ink-gray); font-size: 14px; }
+
+/* ---------- Категории-ссылки ---------- */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.cat-tile {
+  background: #fff; border: 1px solid var(--ink-border); border-radius: var(--radius);
+  padding: 22px 18px; text-align: center; font-weight: 600; color: var(--ink-black);
+  transition: border-color .2s, background .2s;
+}
+.cat-tile:hover { border-color: var(--ink-cyan); background: var(--ink-cyan-light); text-decoration: none; }
+.cat-tile small { display: block; margin-top: 6px; font-weight: 400; color: var(--ink-gray); }
+
+/* ---------- Подвал ---------- */
+.site-footer { background: var(--ink-black); color: #cfcfcf; margin-top: 48px; }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; padding: 48px 0 32px; }
+.site-footer h4 { color: #fff; font-size: 15px; margin: 0 0 14px; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.site-footer li { margin-bottom: 8px; }
+.site-footer a { color: #cfcfcf; }
+.site-footer a:hover { color: var(--ink-cyan); }
+.footer-bottom { border-top: 1px solid #333; padding: 18px 0; font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.footer-brand img { max-height: 36px; background: #fff; padding: 6px 10px; border-radius: 8px; }
+
+/* ---------- Контент страниц ---------- */
+.entry-content { max-width: 880px; }
+.entry-content h2 { margin-top: 40px; }
+.breadcrumbs { font-size: 13px; color: var(--ink-gray); margin: 20px 0; }
+.breadcrumbs a { color: var(--ink-gray); }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 860px) {
+  .header-main { flex-wrap: wrap; gap: 14px; }
+  .header-search { order: 3; flex-basis: 100%; }
+  .header-contacts { display: none; }
+  .hero h1 { font-size: 28px; }
+  .hero-search { flex-direction: column; border-radius: var(--radius); gap: 8px; }
+  .hero-search button { border-radius: var(--radius); }
+  .main-nav ul { overflow-x: auto; flex-wrap: nowrap; }
+}
