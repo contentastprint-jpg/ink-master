@@ -122,11 +122,11 @@ get_header();
             <h2 class="section-title"><span class="title-accent">Популярные категории</span></h2>
             <p class="section-sub">Перейдите в нужный раздел или воспользуйтесь поиском по модели принтера.</p>
             <div class="cat-grid">
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/katalog/kartridzhi-lazernye')); ?>">Лазерные картриджи<small>HP, Canon, Brother, Kyocera</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/katalog/kartridzhi-strujnye')); ?>">Струйные картриджи<small>Epson, Canon, HP, Brother</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/katalog/chernila-i-toner')); ?>">Чернила и тонер<small>для заправки и СНПЧ</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/katalog/fotobarabany')); ?>">Фотобарабаны<small>DK, DR, Imaging Units</small></a>
-                <a class="cat-tile" href="<?php echo esc_url(home_url('/katalog/rashodniki-3d')); ?>">Расходники для 3D-печати<small>филаменты PLA, PETG, ABS</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/catalog/kartridzhi-lazernye/')); ?>">Лазерные картриджи<small>HP, Canon, Brother, Kyocera</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/catalog/kartridzhi-strujnye/')); ?>">Струйные картриджи<small>Epson, Canon, HP, Brother</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/catalog/chernila-i-toner/')); ?>">Чернила и тонер<small>для заправки и СНПЧ</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/catalog/fotobarabany/')); ?>">Фотобарабаны<small>DK, DR, Imaging Units</small></a>
+                <a class="cat-tile" href="<?php echo esc_url(home_url('/catalog/rashodniki-3d/')); ?>">Расходники для 3D-печати<small>филаменты PLA, PETG, ABS</small></a>
                 <a class="cat-tile" href="<?php echo esc_url(home_url('/zapravka-kartridzhej')); ?>">Заправка картриджей<small>с гарантией качества</small></a>
             </div>
         </div>

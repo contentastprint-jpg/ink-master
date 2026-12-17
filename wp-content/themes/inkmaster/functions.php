@@ -24,6 +24,87 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('inkmaster-js', get_template_directory_uri() . '/assets/js/main.js', [], INKMASTER_VERSION, true);
 });
 
+/** Тип записи «Товар» + поля маркетплейсов */
+add_action('init', function () {
+    register_post_type('product', [
+        'labels' => [
+            'name' => 'Товары', 'singular_name' => 'Товар',
+            'add_new' => 'Добавить товар', 'add_new_item' => 'Новый товар',
+            'edit_item' => 'Редактировать товар', 'all_items' => 'Все товары',
+        ],
+        'public' => true,
+        'has_archive' => true,
+        'menu_icon' => 'dashicons-cart',
+        'supports' => ['title', 'editor', 'thumbnail'],
+        'rewrite' => ['slug' => 'product', 'with_front' => false],
+        'show_in_rest' => true,
+    ]);
+    register_taxonomy('product_cat', 'product', [
+        'labels' => ['name' => 'Категории товаров', 'singular_name' => 'Категория'],
+        'hierarchical' => true,
+        'rewrite' => ['slug' => 'catalog'],
+        'show_in_rest' => true,
+    ]);
+    register_taxonomy('brand', 'product', [
+        'labels' => ['name' => 'Бренды', 'singular_name' => 'Бренд'],
+        'hierarchical' => true,
+        'rewrite' => ['slug' => 'brand'],
+        'show_in_rest' => true,
+    ]);
+});
+
+/** Мета-поля товара */
+function inkmaster_product_fields() {
+    return [
+        'sku'        => 'Артикул / код товара',
+        'price'      => 'Цена (₽)',
+        'compatible' => 'Совместимые модели устройств (через запятую)',
+        'link_ozon'  => 'Ссылка «Купить на Ozon»',
+        'link_wb'    => 'Ссылка «Купить на Wildberries»',
+        'link_ym'    => 'Ссылка «Купить на Яндекс.Маркет»',
+        'link_own'   => 'Ссылка «Купить на ink-master» (наша карточка/корзина)',
+    ];
+}
+
+add_action('add_meta_boxes', function () {
+    add_meta_box('product_links', 'Цена и ссылки на маркетплейсы', function ($post) {
+        wp_nonce_field('inkmaster_product_meta', 'inkmaster_product_nonce');
+        foreach (inkmaster_product_fields() as $key => $label) {
+            $val = get_post_meta($post->ID, '_' . $key, true);
+            echo '<p><label for="f_' . $key . '"><strong>' . esc_html($label) . '</strong></label><br>';
+            if ($key === 'compatible') {
+                echo '<textarea id="f_' . $key . '" name="pm_' . $key . '" rows="3" style="width:100%">' . esc_textarea($val) . '</textarea>';
+            } else {
+                $type = (strpos($key, 'link_') === 0) ? 'url' : 'text';
+                echo '<input type="' . $type . '" id="f_' . $key . '" name="pm_' . $key . '" value="' . esc_attr($val) . '" style="width:100%">';
+            }
+            echo '</p>';
+        }
+    }, 'product', 'normal', 'high');
+});
+
+add_action('save_post_product', function ($post_id) {
+    if (!isset($_POST['inkmaster_product_nonce']) || !wp_verify_nonce($_POST['inkmaster_product_nonce'], 'inkmaster_product_meta')) return;
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!current_user_can('edit_post', $post_id)) return;
+    foreach (inkmaster_product_fields() as $key => $label) {
+        if (isset($_POST['pm_' . $key])) {
+            update_post_meta($post_id, '_' . $key, sanitize_text_field($_POST['pm_' . $key]));
+        }
+    }
+});
+
+/** Поля доступны через REST API (для импорта) */
+add_action('rest_api_init', function () {
+    foreach (inkmaster_product_fields() as $key => $label) {
+        register_rest_field('product', $key, [
+            'get_callback' => function ($obj) use ($key) { return get_post_meta($obj['id'], '_' . $key, true); },
+            'update_callback' => function ($value, $object) use ($key) { return update_post_meta($object->ID, '_' . $key, $value); },
+            'schema' => ['type' => 'string'],
+        ]);
+    }
+});
+
 /** SVG-иконки направлений */
 function inkmaster_icon($name) {
     $icons = [
