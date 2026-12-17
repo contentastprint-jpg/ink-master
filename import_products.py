@@ -100,8 +100,10 @@ def flush():
     res = api('POST', WC + '/products/batch', {'create': batch_payload})
     if res:
         for p in res.get('create', []):
-            if 'id' in p:
+            if p.get('sku') and p.get('id'):
                 sku_map[p['sku']] = p['id']
+            else:
+                print('  batch item failed:', str(p)[:300], flush=True)
         save_json('sku_map.json', sku_map)
         done += len(batch_payload)
         print(f'imported {done}, {time.time()-t0:.0f}s', flush=True)

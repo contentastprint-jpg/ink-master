@@ -45,19 +45,19 @@ add_action('init', function () {
         ]);
     }
     if (!class_exists('WooCommerce')) {
-    register_taxonomy('product_cat', 'product', [
-        'labels' => ['name' => 'Категории товаров', 'singular_name' => 'Категория'],
-        'hierarchical' => true,
-        'rewrite' => ['slug' => 'catalog'],
-        'show_in_rest' => true,
-    ]);
+        register_taxonomy('product_cat', 'product', [
+            'labels' => ['name' => 'Категории товаров', 'singular_name' => 'Категория'],
+            'hierarchical' => true,
+            'rewrite' => ['slug' => 'catalog'],
+            'show_in_rest' => true,
+        ]);
+    }
     register_taxonomy('brand', 'product', [
         'labels' => ['name' => 'Бренды', 'singular_name' => 'Бренд'],
         'hierarchical' => true,
         'rewrite' => ['slug' => 'brand'],
         'show_in_rest' => true,
     ]);
-    }
 });
 
 /** Мета-поля товара */
