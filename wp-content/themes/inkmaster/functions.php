@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('INKMASTER_VERSION', '1.0.0');
+define('INKMASTER_VERSION', '1.3.2');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('inkmaster');
@@ -62,8 +62,12 @@ add_action('init', function () {
     register_term_meta('product_cat', 'thumbnail_id', [
         'type' => 'integer', 'single' => true, 'show_in_rest' => true,
     ]);
+    register_term_meta('product_cat', 'inkmaster_hidden', [
+        'type' => 'string', 'single' => true, 'show_in_rest' => true,
+        'auth_callback' => function () { return current_user_can('manage_product_terms'); },
+    ]);
     // метаполя товара — доступны через REST (обмен с 1С, менеджер)
-    foreach (['_sku', '_price', '_props', '_compatible', '_assortment',
+    foreach (['_sku', '_price', '_props', '_compatible', '_assortment', '_inkmaster_hidden',
               '_link_ozon', '_link_wb', '_link_ym', '_link_own'] as $mkey) {
         register_post_meta('product', $mkey, [
             'type' => 'string', 'single' => true, 'show_in_rest' => true,
@@ -85,7 +89,7 @@ function inkmaster_product_fields() {
         'link_ozon'  => 'Ссылка «Купить на Ozon»',
         'link_wb'    => 'Ссылка «Купить на Wildberries»',
         'link_ym'    => 'Ссылка «Купить на Яндекс.Маркет»',
-        'link_own'   => 'Ссылка «Купить на ink-master» (наша карточка/корзина)',
+        'link_own'   => 'Ссылка «Купить на Ink-master» (необязательно — по умолчанию добавляет в корзину)',
     ];
 }
 
@@ -103,6 +107,9 @@ add_action('add_meta_boxes', function () {
             }
             echo '</p>';
         }
+        $hidden = get_post_meta($post->ID, '_inkmaster_hidden', true) === '1';
+        echo '<p><label><input type="checkbox" name="pm_inkmaster_hidden" value="1"' . checked($hidden, true, false) . '> <strong>Скрыть товар с сайта</strong></label><br>';
+        echo '<small>Товар исчезнет из каталога и поиска, а его публичная страница будет отдавать 404.</small></p>';
     }, 'product', 'normal', 'high');
 });
 
@@ -114,6 +121,11 @@ add_action('save_post_product', function ($post_id) {
         if (isset($_POST['pm_' . $key])) {
             update_post_meta($post_id, '_' . $key, sanitize_text_field($_POST['pm_' . $key]));
         }
+    }
+    if (isset($_POST['pm_inkmaster_hidden'])) {
+        update_post_meta($post_id, '_inkmaster_hidden', '1');
+    } else {
+        delete_post_meta($post_id, '_inkmaster_hidden');
     }
 });
 
@@ -128,7 +140,17 @@ add_action('rest_api_init', function () {
     }
 });
 
-/** SVG-иконки направлений */
+function inkmaster_category_url($slug) {
+    $term = get_term_by('slug', $slug, 'product_cat');
+    return $term && !is_wp_error($term) ? get_term_link($term) : home_url('/product-category/' . $slug . '/');
+}
+
+function inkmaster_category_is_hidden($slug) {
+    $term = get_term_by('slug', $slug, 'product_cat');
+    return $term && !is_wp_error($term) && get_term_meta($term->term_id, 'inkmaster_hidden', true) === '1';
+}
+
+/** SVG-иконки интерфейса */
 function inkmaster_icon($name) {
     $icons = [
         'cartridge' => '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
@@ -139,6 +161,172 @@ function inkmaster_icon($name) {
         'shield'    => '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
         'users'     => '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M17 4a4 4 0 0 1 0 8M22 21v-1a7 7 0 0 0-4-6.5"/></svg>',
         'cube'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>',
+        'search'    => '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+        'user'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+        'cart'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>',
+        'menu'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+        'pin'       => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+        'chat'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',
+        'briefcase' => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></svg>',
     ];
     return $icons[$name] ?? $icons['cartridge'];
 }
+
+
+add_action('init', function () {
+    if (get_option('inkmaster_rewrite_version') !== INKMASTER_VERSION) {
+        flush_rewrite_rules(false);
+        update_option('inkmaster_rewrite_version', INKMASTER_VERSION);
+    }
+}, 99);
+
+function inkmaster_hidden_meta_query() {
+    return [
+        'relation' => 'OR',
+        ['key' => '_inkmaster_hidden', 'compare' => 'NOT EXISTS'],
+        ['key' => '_inkmaster_hidden', 'value' => '1', 'compare' => '!='],
+    ];
+}
+
+add_action('pre_get_posts', function ($query) {
+    if (is_admin() || !$query->is_main_query()) return;
+    $is_product_query = $query->is_post_type_archive('product')
+        || $query->is_tax(['product_cat', 'brand'])
+        || ($query->is_search() && $query->get('post_type') === 'product');
+    if (!$is_product_query) return;
+    $meta_query = (array) $query->get('meta_query');
+    $meta_query[] = inkmaster_hidden_meta_query();
+    $query->set('meta_query', $meta_query);
+});
+
+add_filter('woocommerce_product_query_meta_query', function ($meta_query) {
+    $meta_query[] = inkmaster_hidden_meta_query();
+    return $meta_query;
+});
+
+add_filter('rest_product_query', function ($args, $request) {
+    if (current_user_can('edit_products')) return $args;
+    $args['meta_query'][] = inkmaster_hidden_meta_query();
+    return $args;
+}, 10, 2);
+
+add_action('product_cat_add_form_fields', function () {
+    wp_nonce_field('inkmaster_category_visibility', 'inkmaster_category_nonce');
+    echo '<div class="form-field"><label><input type="checkbox" name="inkmaster_hidden" value="1"> Скрыть категорию с сайта</label>';
+    echo '<p>Категория не появится в списках, а её публичная страница будет отдавать 404.</p></div>';
+});
+
+add_action('product_cat_edit_form_fields', function ($term) {
+    wp_nonce_field('inkmaster_category_visibility', 'inkmaster_category_nonce');
+    $hidden = get_term_meta($term->term_id, 'inkmaster_hidden', true) === '1';
+    echo '<tr class="form-field"><th scope="row">Видимость</th><td>';
+    echo '<label><input type="checkbox" name="inkmaster_hidden" value="1"' . checked($hidden, true, false) . '> Скрыть категорию с сайта</label>';
+    echo '<p class="description">Категория не появится в списках, а её публичная страница будет отдавать 404.</p></td></tr>';
+});
+
+function inkmaster_save_category_visibility($term_id) {
+    if (!isset($_POST['inkmaster_category_nonce']) || !wp_verify_nonce($_POST['inkmaster_category_nonce'], 'inkmaster_category_visibility')) return;
+    if (!current_user_can('manage_categories') && !current_user_can('manage_product_terms')) return;
+    if (isset($_POST['inkmaster_hidden'])) {
+        update_term_meta($term_id, 'inkmaster_hidden', '1');
+    } else {
+        delete_term_meta($term_id, 'inkmaster_hidden');
+    }
+}
+add_action('created_product_cat', 'inkmaster_save_category_visibility');
+add_action('edited_product_cat', 'inkmaster_save_category_visibility');
+
+add_filter('get_terms_args', function ($args, $taxonomies) {
+    static $loading = false;
+    if (is_admin() || $loading || !in_array('product_cat', (array) $taxonomies, true)) return $args;
+    $loading = true;
+    $hidden = get_terms([
+        'taxonomy' => 'product_cat',
+        'hide_empty' => false,
+        'fields' => 'ids',
+        'meta_query' => [
+            ['key' => 'inkmaster_hidden', 'value' => '1', 'compare' => '='],
+        ],
+    ]);
+    $loading = false;
+    if (!is_wp_error($hidden) && $hidden) {
+        $args['exclude'] = array_merge((array) ($args['exclude'] ?? []), $hidden);
+    }
+    return $args;
+}, 10, 2);
+
+add_action('template_redirect', function () {
+    $hidden = false;
+    if (is_singular('product')) {
+        $hidden = get_post_meta(get_queried_object_id(), '_inkmaster_hidden', true) === '1';
+    } elseif (is_tax('product_cat')) {
+        $hidden = get_term_meta(get_queried_object_id(), 'inkmaster_hidden', true) === '1';
+    }
+    if ($hidden) {
+        global $wp_query;
+        $wp_query->set_404();
+        status_header(404);
+        nocache_headers();
+    }
+});
+
+add_filter('manage_product_posts_columns', function ($columns) {
+    $columns['inkmaster_visibility'] = 'Видимость';
+    return $columns;
+});
+add_action('manage_product_posts_custom_column', function ($column, $post_id) {
+    if ($column === 'inkmaster_visibility') {
+        echo get_post_meta($post_id, '_inkmaster_hidden', true) === '1' ? 'Скрыт' : 'На сайте';
+    }
+}, 10, 2);
+
+add_filter('manage_edit-product_cat_columns', function ($columns) {
+    $columns['inkmaster_visibility'] = 'Видимость';
+    return $columns;
+});
+add_filter('manage_product_cat_custom_column', function ($content, $column, $term_id) {
+    if ($column === 'inkmaster_visibility') {
+        $content = get_term_meta($term_id, 'inkmaster_hidden', true) === '1' ? 'Скрыта' : 'На сайте';
+    }
+    return $content;
+}, 10, 3);
+
+
+add_action('rest_api_init', function () {
+    register_rest_route('inkmaster/v1', '/search', [
+        'methods' => 'GET',
+        'permission_callback' => '__return_true',
+        'callback' => function (WP_REST_Request $request) {
+            $query = trim(sanitize_text_field($request->get_param('query')));
+            if (mb_strlen($query) < 2) return [];
+            global $wpdb;
+            $tokens = preg_split('/\s+/u', $query);
+            $where = [];
+            $params = [];
+            foreach ($tokens as $token) {
+                $like = '%' . $wpdb->esc_like($token) . '%';
+                $where[] = '(p.post_title LIKE %s OR sku.meta_value LIKE %s)';
+                $params[] = $like;
+                $params[] = $like;
+            }
+            $sql = "SELECT DISTINCT p.ID, p.post_title
+                FROM {$wpdb->posts} p
+                LEFT JOIN {$wpdb->postmeta} sku ON p.ID = sku.post_id AND sku.meta_key = '_sku'
+                WHERE p.post_type = 'product' AND p.post_status = 'publish'
+                AND " . implode(' AND ', $where) . "
+                AND NOT EXISTS (
+                    SELECT 1 FROM {$wpdb->postmeta} hidden
+                    WHERE hidden.post_id = p.ID AND hidden.meta_key = '_inkmaster_hidden' AND hidden.meta_value = '1'
+                )
+                ORDER BY p.post_title ASC LIMIT 6";
+            $products = $wpdb->get_results($wpdb->prepare($sql, $params));
+            return array_map(function ($product) {
+                return [
+                    'id' => (int) $product->ID,
+                    'title' => $product->post_title,
+                    'link' => get_permalink($product->ID),
+                ];
+            }, $products);
+        },
+    ]);
+});

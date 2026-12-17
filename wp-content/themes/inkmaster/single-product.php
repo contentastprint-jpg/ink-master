@@ -16,13 +16,34 @@ $brand      = get_post_meta(get_the_ID(), 'inkmaster_brand', true);
 $in_assortment = $assortment === '' || $assortment === 'В наличии' || $assortment === 'Под заказ';
 $availability_label = $assortment ?: 'В наличии';
 $avail_class = $in_assortment ? ($assortment === 'Под заказ' ? 'is-order' : 'is-in') : 'is-out';
+$search_query = $sku ?: get_the_title();
 $links = [
-    'ozon' => ['label' => 'Купить на Ozon',          'url' => get_post_meta(get_the_ID(), '_link_ozon', true), 'cls' => 'btn-ozon'],
-    'wb'   => ['label' => 'Купить на Wildberries',   'url' => get_post_meta(get_the_ID(), '_link_wb', true),   'cls' => 'btn-wb'],
-    'ym'   => ['label' => 'Купить на Яндекс.Маркет', 'url' => get_post_meta(get_the_ID(), '_link_ym', true),   'cls' => 'btn-ym'],
-    'own'  => ['label' => 'Купить на ink-master',    'url' => get_post_meta(get_the_ID(), '_link_own', true),  'cls' => 'btn-own'],
+    'own'  => [
+        'label' => 'Купить на Ink-master',
+        'url' => get_post_meta(get_the_ID(), '_link_own', true) ?: add_query_arg('add-to-cart', get_the_ID(), home_url('/')),
+        'cls' => 'btn-own',
+        'external' => false,
+    ],
+    'wb'   => [
+        'label' => 'Купить на Wildberries',
+        'url' => get_post_meta(get_the_ID(), '_link_wb', true) ?: add_query_arg('search', $search_query, 'https://www.wildberries.ru/catalog/0/search.aspx'),
+        'cls' => 'btn-wb',
+        'external' => true,
+    ],
+    'ozon' => [
+        'label' => 'Купить на Ozon',
+        'url' => get_post_meta(get_the_ID(), '_link_ozon', true) ?: add_query_arg(['text' => $search_query, 'from_global' => 'true'], 'https://www.ozon.ru/search/'),
+        'cls' => 'btn-ozon',
+        'external' => true,
+    ],
+    'ym'   => [
+        'label' => 'Купить на Яндекс.Маркет',
+        'url' => get_post_meta(get_the_ID(), '_link_ym', true) ?: add_query_arg('text', $search_query, 'https://market.yandex.ru/search'),
+        'cls' => 'btn-ym',
+        'external' => true,
+    ],
 ];
-$has_links = $in_assortment && array_filter(array_column($links, 'url'));
+$has_links = $in_assortment;
 ?>
 <main class="section product-page">
     <div class="container">
@@ -73,7 +94,7 @@ $has_links = $in_assortment && array_filter(array_column($links, 'url'));
                     <?php foreach ($links as $l) :
                         if (!$l['url']) continue; ?>
                         <a class="buy-btn <?php echo esc_attr($l['cls']); ?>" href="<?php echo esc_url($l['url']); ?>"
-                           target="_blank" rel="noopener nofollow"><?php echo esc_html($l['label']); ?></a>
+                           <?php if ($l['external']) : ?>target="_blank" rel="noopener nofollow"<?php endif; ?>><?php echo esc_html($l['label']); ?></a>
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
