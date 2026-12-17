@@ -13,6 +13,9 @@ add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
     add_theme_support('custom-logo');
     add_theme_support('html5', ['search-form', 'gallery', 'caption', 'nav-menu']);
+    add_theme_support('woocommerce');
+    add_theme_support('wc-product-gallery-zoom');
+    add_theme_support('wc-product-gallery-lightbox');
     register_nav_menus([
         'primary' => 'Главное меню',
         'footer'  => 'Меню в подвале',
@@ -24,21 +27,24 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('inkmaster-js', get_template_directory_uri() . '/assets/js/main.js', [], INKMASTER_VERSION, true);
 });
 
-/** Тип записи «Товар» + поля маркетплейсов */
+/** Тип записи «Товар» + поля маркетплейсов (CPT регистрируем только если нет WooCommerce) */
 add_action('init', function () {
-    register_post_type('product', [
-        'labels' => [
-            'name' => 'Товары', 'singular_name' => 'Товар',
-            'add_new' => 'Добавить товар', 'add_new_item' => 'Новый товар',
-            'edit_item' => 'Редактировать товар', 'all_items' => 'Все товары',
-        ],
-        'public' => true,
-        'has_archive' => true,
-        'menu_icon' => 'dashicons-cart',
-        'supports' => ['title', 'editor', 'thumbnail'],
-        'rewrite' => ['slug' => 'product', 'with_front' => false],
-        'show_in_rest' => true,
-    ]);
+    if (!class_exists('WooCommerce')) {
+        register_post_type('product', [
+            'labels' => [
+                'name' => 'Товары', 'singular_name' => 'Товар',
+                'add_new' => 'Добавить товар', 'add_new_item' => 'Новый товар',
+                'edit_item' => 'Редактировать товар', 'all_items' => 'Все товары',
+            ],
+            'public' => true,
+            'has_archive' => true,
+            'menu_icon' => 'dashicons-cart',
+            'supports' => ['title', 'editor', 'thumbnail'],
+            'rewrite' => ['slug' => 'product', 'with_front' => false],
+            'show_in_rest' => true,
+        ]);
+    }
+    if (!class_exists('WooCommerce')) {
     register_taxonomy('product_cat', 'product', [
         'labels' => ['name' => 'Категории товаров', 'singular_name' => 'Категория'],
         'hierarchical' => true,
@@ -51,6 +57,7 @@ add_action('init', function () {
         'rewrite' => ['slug' => 'brand'],
         'show_in_rest' => true,
     ]);
+    }
 });
 
 /** Мета-поля товара */
