@@ -180,6 +180,7 @@ img { max-width: 100%; height: auto; }
 .product-footnote strong { display: block; margin-bottom: 4px; }
 .product-section { margin-top: 48px; }
 .section-title-sm { font-size: 22px; margin: 0 0 16px; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .props-table { width: 100%; max-width: 860px; border-collapse: collapse; }
 .props-table th, .props-table td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--ink-border); font-size: 14.5px; vertical-align: top; }
 .props-table th { width: 320px; color: var(--ink-gray); font-weight: 600; background: var(--ink-light); }
@@ -243,9 +244,32 @@ img { max-width: 100%; height: auto; }
 
 /* ---------- Адаптив ---------- */
 @media (max-width: 860px) {
-  .product-card { grid-template-columns: 1fr; }
+  .header-main { flex-wrap: wrap; gap: 14px; }
+  .header-search { order: 3; flex-basis: 100%; }
+  .header-contacts { display: none; }
+  .hero h1 { font-size: 28px; }
+  .hero { padding: 48px 0 56px; }
+  .hero-search { flex-direction: column; border-radius: var(--radius); gap: 8px; }
+  .hero-search button { border-radius: var(--radius); }
+  .main-nav ul { overflow-x: auto; flex-wrap: nowrap; }
+  .section { padding: 44px 0; }
+  .section-title { font-size: 24px; }
   .product-top { grid-template-columns: 1fr; gap: 28px; }
+  .product-title { font-size: 21px; }
+  .product-price { font-size: 24px; }
   .props-table th { width: 40%; }
+  .footer-bottom { flex-direction: column; gap: 6px; }
+}
+
+@media (max-width: 560px) {
+  .header-top .container { flex-direction: column; gap: 2px; padding: 6px 20px; text-align: center; }
+  .dir-card { padding: 22px 18px; }
+  .cat-tile { padding: 16px 12px; font-size: 14px; }
+  .buy-btn { padding: 13px 16px; font-size: 14.5px; }
+  .props-table th, .props-table td { padding: 9px 10px; font-size: 13px; }
+  .model-item em { float: none; display: block; }
+  .hero-hints { display: none; }
+}
   .header-main { flex-wrap: wrap; gap: 14px; }
   .header-search { order: 3; flex-basis: 100%; }
   .header-contacts { display: none; }

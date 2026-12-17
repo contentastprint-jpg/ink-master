@@ -96,11 +96,13 @@ $in_stock = $stock !== 'outofstock';
         <?php if ($props) : ?>
         <section class="product-section" id="characteristics">
             <h2 class="section-title-sm">Характеристики</h2>
+            <div class="table-scroll">
             <table class="props-table">
                 <?php foreach ($props as $k => $v) : ?>
                     <tr><th><?php echo esc_html($k); ?></th><td><?php echo esc_html($v); ?></td></tr>
                 <?php endforeach; ?>
             </table>
+            </div>
         </section>
         <?php endif; ?>
 
