@@ -15,7 +15,7 @@ $email = get_theme_mod('inkmaster_email', 'info@ink-master.ru');
             <ul>
                 <li><a href="<?php echo esc_url(home_url('/#about')); ?>">О компании</a></li>
                 <li><a href="<?php echo esc_url(home_url('/kontakty/')); ?>">Контакты</a></li>
-                <li><a href="mailto:<?php echo esc_attr($email); ?>">Задать вопрос</a></li>
+                <li><a href="<?php echo esc_url(home_url('/zadat-vopros/')); ?>">Задать вопрос</a></li>
             </ul>
         </div>
         <div>

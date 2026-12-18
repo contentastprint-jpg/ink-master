@@ -33,6 +33,7 @@ $initials = mb_substr($user->first_name ?: $user->display_name, 0, 1) . mb_subst
     <?php if ($profile_status === 'updated') : ?><div class="ink-notice ink-notice-success">Данные профиля сохранены.</div><?php endif; ?>
     <?php if ($profile_status === 'fields') : ?><div class="ink-notice ink-notice-error">Укажите имя и фамилию.</div><?php endif; ?>
     <?php if ($profile_status === 'company') : ?><div class="ink-notice ink-notice-error">Проверьте название компании и ИНН.</div><?php endif; ?>
+    <?php if ($profile_status === 'bank') : ?><div class="ink-notice ink-notice-error">Проверьте банковские реквизиты: БИК — 9 цифр, счета — 20 цифр, название банка обязательно.</div><?php endif; ?>
     <?php if ($profile_status === 'invalid') : ?><div class="ink-notice ink-notice-error">Не удалось сохранить данные. Повторите попытку.</div><?php endif; ?>
 
     <div class="ink-cabinet-stats">
@@ -61,6 +62,13 @@ $initials = mb_substr($user->first_name ?: $user->display_name, 0, 1) . mb_subst
                         <label>КПП<input type="text" name="kpp" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_kpp', true)); ?>"></label>
                         <label>ОГРН / ОГРНИП<input type="text" name="ogrn" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_ogrn', true)); ?>"></label>
                         <label>Юридический адрес<input type="text" name="legal_address" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_legal_address', true)); ?>"></label>
+                    </div>
+                    <h3 class="ink-profile-subheading">Банковские реквизиты</h3>
+                    <div class="ink-form-grid">
+                        <label class="ink-field-wide">Название банка<input type="text" name="bank_name" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_bank_name', true)); ?>" placeholder="Например: ПАО «Сбербанк»"></label>
+                        <label>БИК, 9 цифр<input type="text" name="bank_bik" inputmode="numeric" pattern="[0-9]{9}" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_bank_bik', true)); ?>"></label>
+                        <label>Расчётный счёт, 20 цифр<input type="text" name="bank_account" inputmode="numeric" pattern="[0-9]{20}" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_bank_account', true)); ?>"></label>
+                        <label class="ink-field-wide">Корреспондентский счёт, 20 цифр<input type="text" name="bank_corr" inputmode="numeric" pattern="[0-9]{20}" value="<?php echo esc_attr(get_user_meta($user->ID, 'inkmaster_bank_corr', true)); ?>"></label>
                     </div>
                 <?php endif; ?>
                 <button class="ink-button" type="submit">Сохранить изменения</button>

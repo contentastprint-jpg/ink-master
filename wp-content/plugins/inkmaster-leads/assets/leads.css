@@ -32,3 +32,37 @@
   .ink-business-form-grid label:last-child { grid-column: auto; }
   .ink-lead-submit { width: 100%; }
 }
+
+
+.ink-lead-terms { display: flex; align-items: flex-start; gap: 10px; width: 100%; }
+.ink-lead-terms > input { flex: 0 0 16px; width: 16px; height: 16px; margin: 3px 0 0; }
+.ink-lead-terms .ink-consent-text { display: block; flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 1.55; overflow-wrap: break-word; }
+.ink-lead-terms .ink-consent-text a { display: inline; text-decoration: underline; text-underline-offset: 2px; }
+
+
+.ink-contact-form-section { display: grid; grid-template-columns: .75fr 1.25fr; gap: 40px; margin-top: 20px; padding: 34px; border-radius: 20px; background: #f4f6f8; }
+.ink-contact-form-intro h1 { margin: 7px 0 15px; font-size: 31px; letter-spacing: -.035em; }
+.ink-contact-form-intro p { color: #68727c; line-height: 1.65; }
+.ink-contact-form-note { margin-top: 20px; color: #8a949b; font-size: 11px; }
+.ink-contact-form { padding: 26px; border: 1px solid #e1e7eb; border-radius: 15px; background: #fff; }
+.ink-contact-form label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 12px; font-weight: 600; }
+.ink-contact-form input:not([type="checkbox"]):not([type="radio"]), .ink-contact-form select, .ink-contact-form textarea { width: 100%; padding: 10px 12px; border: 1px solid #bcc7ce; border-radius: 8px; background: #fff; outline: none; font: inherit; }
+.ink-contact-form input:not([type="checkbox"]):not([type="radio"]) { height: 43px; }
+.ink-contact-form textarea { min-height: 130px; resize: vertical; }
+.ink-contact-form input:focus, .ink-contact-form select:focus, .ink-contact-form textarea:focus { border-color: #29abe2; box-shadow: 0 0 0 3px #e6f6fc; }
+.ink-contact-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.ink-contact-message-label { grid-column: 1 / -1; }
+.ink-contact-type { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 5px 0 18px; padding: 0; border: 0; }
+.ink-contact-type legend { margin-bottom: 7px; font-size: 11px; font-weight: 700; }
+.ink-contact-type label { display: flex; flex-direction: row; align-items: center; gap: 7px; margin: 0; font-weight: 400; }
+.ink-contact-company { margin-bottom: 17px; padding: 16px; border-radius: 11px; background: #e9f7fd; }
+.ink-contact-company .ink-contact-form-grid { margin-bottom: -14px; }
+@media (max-width: 900px) {
+  .ink-contact-form-section { grid-template-columns: 1fr; gap: 20px; padding: 25px; }
+}
+@media (max-width: 560px) {
+  .ink-contact-form-section { padding: 15px; border-radius: 14px; }
+  .ink-contact-form { padding: 18px; }
+  .ink-contact-form-grid { grid-template-columns: 1fr; }
+  .ink-contact-message-label { grid-column: auto; }
+}

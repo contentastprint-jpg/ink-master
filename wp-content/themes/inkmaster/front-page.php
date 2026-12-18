@@ -89,13 +89,13 @@ $categories = [
                     <span class="service-number">01</span><span class="service-icon"><?php echo inkmaster_icon('search'); ?></span>
                     <span class="service-copy"><strong>Подбор расходных материалов</strong><p>Точная совместимость по бренду и модели устройства.</p></span><b>Найти →</b>
                 </a>
-                <a href="<?php echo esc_url(home_url('/zapravka-kartridzhej/')); ?>">
+                <a href="https://zapravka-kartridzhey.act-print.ru/" target="_blank" rel="noopener">
                     <span class="service-number">02</span><span class="service-icon"><?php echo inkmaster_icon('drop'); ?></span>
-                    <span class="service-copy"><strong>Заправка и восстановление</strong><p>Продлеваем срок службы картриджей и проверяем качество печати.</p></span><b>Узнать больше →</b>
+                    <span class="service-copy"><strong>Заправка картриджей</strong><p>Продлеваем срок службы картриджей и проверяем качество печати.</p></span><b>Узнать больше →</b>
                 </a>
-                <a href="<?php echo esc_url(home_url('/servis-orgtehniki/')); ?>">
+                <a href="https://remont-printerov.act-print.ru/" target="_blank" rel="noopener">
                     <span class="service-number">03</span><span class="service-icon"><?php echo inkmaster_icon('wrench'); ?></span>
-                    <span class="service-copy"><strong>Ремонт и сервис оргтехники</strong><p>Диагностика и обслуживание принтеров, МФУ и копиров.</p></span><b>Узнать больше →</b>
+                    <span class="service-copy"><strong>Ремонт лазерных принтеров</strong><p>Диагностика и обслуживание принтеров, МФУ и копиров.</p></span><b>Узнать больше →</b>
                 </a>
             </div>
         </div>

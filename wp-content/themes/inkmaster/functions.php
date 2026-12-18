@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('INKMASTER_VERSION', '1.4.1');
+define('INKMASTER_VERSION', '1.4.4');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('inkmaster');
@@ -172,6 +172,8 @@ function inkmaster_icon($name) {
         'pin'       => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>',
         'chat'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',
         'briefcase' => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></svg>',
+        'mail'      => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+        'phone'     => '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-4-2-2 2c-4.5-1.5-8.5-5.5-10-10l2-2-2-4z"/></svg>',
     ];
     return $icons[$name] ?? $icons['cartridge'];
 }

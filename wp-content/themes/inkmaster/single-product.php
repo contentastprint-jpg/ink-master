@@ -86,7 +86,7 @@ $links = [
                             <label>Количество<input type="number" name="quantity" value="1" min="1" max="99" required></label>
                             <label>Ваше имя<input type="text" name="name" autocomplete="name" placeholder="Имя покупателя" required></label>
                             <label>Телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7 900 000-00-00" required></label>
-                            <label class="quick-order-terms"><input type="checkbox" name="terms" value="1" required> Согласен на обработку персональных данных в соответствии с <a href="<?php echo esc_url(home_url('/politika-konfidencialnosti/')); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url(home_url('/polzovatelskoe-soglashenie/')); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</label>
+                            <label class="quick-order-terms"><input type="checkbox" name="terms" value="1" required><span class="ink-consent-text">Согласен на обработку персональных данных в соответствии с <a href="<?php echo esc_url(home_url('/politika-konfidencialnosti/')); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url(home_url('/polzovatelskoe-soglashenie/')); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</span></label>
                             <input class="quick-order-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
                             <button class="quick-order-submit" type="submit">Купить</button>
                             <div class="quick-order-status" role="status" aria-live="polite"></div>

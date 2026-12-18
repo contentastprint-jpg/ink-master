@@ -22,17 +22,37 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  function closeMobileMenu() {
+    if (!mobileButton || !navigation) return;
+    mobileButton.setAttribute('aria-expanded', 'false');
+    navigation.classList.remove('is-open');
+    document.body.classList.remove('menu-open');
+  }
+
   if (mobileButton && navigation) {
-    mobileButton.addEventListener('click', function () {
+    mobileButton.addEventListener('click', function (event) {
+      event.stopPropagation();
       var open = mobileButton.getAttribute('aria-expanded') === 'true';
-      mobileButton.setAttribute('aria-expanded', String(!open));
-      navigation.classList.toggle('is-open', !open);
+      if (open) {
+        closeMobileMenu();
+        return;
+      }
+      mobileButton.setAttribute('aria-expanded', 'true');
+      navigation.classList.add('is-open');
+      navigation.style.maxHeight = 'calc(100dvh - ' + document.querySelector('.site-header').offsetHeight + 'px)';
+      navigation.scrollTop = 0;
+      document.body.classList.add('menu-open');
       closeCatalog();
+    });
+    navigation.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (event.target.closest('a')) closeMobileMenu();
     });
   }
 
   document.addEventListener('click', function (event) {
     closeCatalog();
+    if (navigation && mobileButton && !navigation.contains(event.target) && !mobileButton.contains(event.target)) closeMobileMenu();
     document.querySelectorAll('.header-dropdown[open]').forEach(function (dropdown) {
       if (!dropdown.contains(event.target)) dropdown.removeAttribute('open');
     });
@@ -41,10 +61,15 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
       closeCatalog();
+      closeMobileMenu();
       document.querySelectorAll('.header-dropdown[open]').forEach(function (dropdown) {
         dropdown.removeAttribute('open');
       });
     }
+  });
+
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 860) closeMobileMenu();
   });
 
   var searchForm = document.querySelector('.header-search[data-printer-base]');

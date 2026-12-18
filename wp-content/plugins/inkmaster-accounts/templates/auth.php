@@ -89,7 +89,7 @@ $agreement_url = home_url('/polzovatelskoe-soglashenie/');
                         <code class="ink-generated-password" hidden></code>
                     </div>
                     <input class="ink-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required> Согласен на обработку персональных данных в соответствии с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url($agreement_url); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</label>
+                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required><span class="ink-consent-text">Согласен на обработку персональных данных в соответствии с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url($agreement_url); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</span></label>
                     <button class="ink-button" type="submit">Зарегистрироваться</button>
                     <small>После регистрации мы отправим письмо для подтверждения email.</small>
                 </form>
@@ -109,11 +109,12 @@ $agreement_url = home_url('/polzovatelskoe-soglashenie/');
                         <label>ИНН, 10 или 12 цифр *<input type="text" name="inn" inputmode="numeric" pattern="[0-9]{10,12}" required></label>
                         <label>КПП<input type="text" name="kpp" inputmode="numeric" pattern="[0-9]{9}"></label>
                         <label>ОГРН / ОГРНИП<input type="text" name="ogrn" inputmode="numeric"></label>
-                        <label>Телефон<input type="tel" name="phone" autocomplete="tel"></label>
                         <label class="ink-field-wide">Юридический адрес<input type="text" name="legal_address" autocomplete="street-address"></label>
-                        <label>Контактное лицо *<input type="text" name="first_name" autocomplete="given-name" required></label>
+                        <h3 class="ink-form-section-title">Контактное лицо</h3>
+                        <label>Имя *<input type="text" name="first_name" autocomplete="given-name" required></label>
                         <label>Фамилия *<input type="text" name="last_name" autocomplete="family-name" required></label>
                         <label>Email *<input type="email" name="email" autocomplete="email" required></label>
+                        <label>Телефон<input type="tel" name="phone" autocomplete="tel"></label>
                         <label>Пароль, минимум 8 символов *<span class="ink-password-field"><input type="password" name="password" minlength="8" autocomplete="new-password" required><button class="ink-password-toggle" type="button" aria-label="Показать пароль">Показать</button></span></label>
                         <label>Повторите пароль *<span class="ink-password-field"><input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required><button class="ink-password-toggle" type="button" aria-label="Показать пароль">Показать</button></span></label>
                     </div>
@@ -123,7 +124,7 @@ $agreement_url = home_url('/polzovatelskoe-soglashenie/');
                         <code class="ink-generated-password" hidden></code>
                     </div>
                     <input class="ink-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required> Согласен на обработку данных компании в соответствии с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url($agreement_url); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</label>
+                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required><span class="ink-consent-text">Согласен на обработку данных компании в соответствии с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url($agreement_url); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</span></label>
                     <button class="ink-button" type="submit">Зарегистрировать компанию</button>
                     <small>После регистрации мы отправим письмо для подтверждения email.</small>
                 </form>

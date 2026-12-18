@@ -19,7 +19,6 @@ $cart_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('ca
     <div class="header-top">
         <div class="container header-topline">
             <div class="header-utilities">
-                <span class="header-city"><?php echo inkmaster_icon('pin'); ?> Санкт-Петербург</span>
                 <details class="header-dropdown">
                     <summary>О нас</summary>
                     <div class="header-dropdown-menu">
@@ -39,8 +38,8 @@ $cart_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('ca
             </div>
             <div class="header-contacts-top">
                 <a class="support-link" href="https://max.ru/u/f9LHodD0cOK7C0YaMEWWWSkY16BLxau2BkcDVxBGDZVJCXJIBAAPega5elE" target="_blank" rel="noopener"><?php echo inkmaster_icon('chat'); ?> Чат поддержки</a>
-                <a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a>
-                <a class="header-phone-top" href="tel:<?php echo esc_attr(preg_replace('/[^+\d]/', '', $phone)); ?>"><?php echo esc_html($phone); ?></a>
+                <a class="support-link" href="mailto:<?php echo esc_attr($email); ?>"><?php echo inkmaster_icon('mail'); ?> <?php echo esc_html($email); ?></a>
+                <a class="header-phone-top support-link" href="tel:<?php echo esc_attr(preg_replace('/[^+\d]/', '', $phone)); ?>"><?php echo inkmaster_icon('phone'); ?> <?php echo esc_html($phone); ?></a>
             </div>
         </div>
     </div>

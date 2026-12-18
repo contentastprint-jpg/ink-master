@@ -2,7 +2,7 @@
 Theme Name: InkMaster
 Theme URI: https://ink-master.ru
 Description: Интернет-магазин расходных материалов InkMaster.
-Version: 1.4.1
+Version: 1.4.4
 Author: InkMaster
 License: GNU General Public License v2 or later
 Text Domain: inkmaster
@@ -609,3 +609,16 @@ svg { display: block; stroke: currentColor; }
 .quick-order-terms { grid-column: 1 / -1; display: flex; flex-direction: row !important; align-items: flex-start; gap: 7px !important; font-size: 10px !important; line-height: 1.5; }
 .quick-order-terms input { flex: 0 0 auto; width: auto; height: auto; margin-top: 3px; }
 .footer-legal a { color: #4d565e; text-decoration: underline; text-underline-offset: 2px; }
+
+
+.quick-order-terms { display: flex !important; align-items: flex-start; gap: 10px !important; width: 100%; }
+.quick-order-terms > input { flex: 0 0 16px; width: 16px; height: 16px; margin: 3px 0 0; }
+.quick-order-terms .ink-consent-text { display: block; flex: 1 1 auto; min-width: 0; font-size: 10px; line-height: 1.55; overflow-wrap: break-word; }
+.quick-order-terms .ink-consent-text a { display: inline; text-decoration: underline; text-underline-offset: 2px; }
+
+
+@media (max-width: 860px) {
+  body.menu-open { overflow: hidden; }
+  .main-nav.is-open { position: absolute; top: 100%; right: 0; left: 0; z-index: 125; display: block; max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--ink-border); background: #fff; box-shadow: 0 18px 30px rgba(20, 35, 45, .16); -webkit-overflow-scrolling: touch; }
+  .main-nav.is-open .main-nav-row { width: 100%; padding-right: 18px; padding-left: 18px; }
+}

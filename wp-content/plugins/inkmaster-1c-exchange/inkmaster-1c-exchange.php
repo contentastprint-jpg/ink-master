@@ -2,7 +2,7 @@
 /**
  * Plugin Name: InkMaster 1C Exchange
  * Description: Обмен данными между WooCommerce и 1С:Предприятие 8.3: товары, цены, остатки, заказы. REST API (JSON) + протокол CommerceML (обмен с сайтом).
- * Version: 1.0.3
+ * Version: 1.0.4
  * Requires Plugins: woocommerce
  */
 
@@ -34,7 +34,7 @@ class InkMaster_1C_Exchange {
                 ]);
                 return [
                     'site' => home_url(),
-                    'version' => '1.0.3',
+                    'version' => '1.0.4',
                     'products' => (int) wp_count_posts('product')->publish,
                     'orders_processing' => (int) $orders->total,
                     'gmt_time' => current_time('mysql', true),
@@ -185,6 +185,12 @@ class InkMaster_1C_Exchange {
                         'customer' => ['name' => $o->get_billing_first_name() . ' ' . $o->get_billing_last_name(),
                                        'phone' => $o->get_billing_phone(), 'email' => $o->get_billing_email(),
                                        'company' => $o->get_billing_company()],
+                        'bank_details' => [
+                            'bank_name' => get_user_meta($o->get_customer_id(), 'inkmaster_bank_name', true),
+                            'bik' => get_user_meta($o->get_customer_id(), 'inkmaster_bank_bik', true),
+                            'account' => get_user_meta($o->get_customer_id(), 'inkmaster_bank_account', true),
+                            'correspondent_account' => get_user_meta($o->get_customer_id(), 'inkmaster_bank_corr', true),
+                        ],
                         'address' => implode(', ', array_filter([$o->get_billing_city(), $o->get_billing_address_1()])),
                         'payment_method' => $o->get_payment_method_title(),
                         'shipping' => (float) $o->get_shipping_total(),
@@ -309,6 +315,19 @@ class InkMaster_1C_Exchange {
             $x->writeElement('Ид', 'user' . $o->get_customer_id());
             $x->writeElement('Наименование', trim($o->get_billing_last_name() . ' ' . $o->get_billing_first_name()));
             if ($o->get_billing_company()) $x->writeElement('ОфициальноеНаименование', $o->get_billing_company());
+            $bank_account = get_user_meta($o->get_customer_id(), 'inkmaster_bank_account', true);
+            if ($bank_account) {
+                $x->startElement('РасчетныеСчета');
+                $x->startElement('РасчетныйСчет');
+                $x->writeElement('НомерСчета', $bank_account);
+                $x->startElement('Банк');
+                $x->writeElement('Наименование', get_user_meta($o->get_customer_id(), 'inkmaster_bank_name', true));
+                $x->writeElement('БИК', get_user_meta($o->get_customer_id(), 'inkmaster_bank_bik', true));
+                $x->writeElement('КорреспондентскийСчет', get_user_meta($o->get_customer_id(), 'inkmaster_bank_corr', true));
+                $x->endElement();
+                $x->endElement();
+                $x->endElement();
+            }
             $x->writeElement('Телефон', ['Рабочий' => $o->get_billing_phone()]['Рабочий']);
             $x->writeElement('Email', $o->get_billing_email());
             $x->startElement('Адрес'); $x->writeElement('Представление', implode(', ', array_filter([$o->get_billing_city(), $o->get_billing_address_1()]))); $x->endElement();

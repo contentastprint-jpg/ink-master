@@ -116,3 +116,15 @@
 .ink-generate-password, .ink-copy-password { padding: 6px 9px; border: 1px solid var(--ink-border); border-radius: 6px; background: #f4f6f8; color: var(--ink-accent); font-size: 10px; font-weight: 700; cursor: pointer; }
 .ink-generate-password:hover, .ink-copy-password:hover { border-color: var(--ink-cyan); background: #e9f7fd; }
 .ink-generated-password { display: block; flex-basis: 100%; overflow-x: auto; padding: 8px 10px; border-radius: 6px; background: #141414; color: #29abe2; font-size: 12px; white-space: nowrap; }
+
+
+.ink-checkbox { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 10px !important; width: 100%; }
+.ink-checkbox > input { flex: 0 0 16px; width: 16px; height: 16px; margin: 3px 0 0; }
+.ink-consent-text { display: block; flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 400; line-height: 1.55; overflow-wrap: break-word; }
+.ink-consent-text a { display: inline; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 640px) {
+  .ink-consent-text { font-size: 11px; line-height: 1.6; }
+}
+
+
+.ink-form-section-title { grid-column: 1 / -1; margin: 12px 0 0; padding-top: 18px; border-top: 1px solid var(--ink-border); font-size: 14px; line-height: 1.3; }

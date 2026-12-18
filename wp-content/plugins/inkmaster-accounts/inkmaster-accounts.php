@@ -2,14 +2,14 @@
 /**
  * Plugin Name: InkMaster Accounts
  * Description: Регистрация B2C/B2B, подтверждение email, капча при входе и кабинеты клиентов.
- * Version: 1.0.5
+ * Version: 1.0.7
  * Requires Plugins: woocommerce
  */
 
 if (!defined('ABSPATH')) exit;
 
 final class InkMaster_Accounts {
-    const VERSION = '1.0.5';
+    const VERSION = '1.0.7';
     const META_TYPE = 'inkmaster_account_type';
     const META_VERIFIED = 'inkmaster_email_verified';
     const META_TOKEN = 'inkmaster_activation_token';
@@ -280,6 +280,17 @@ final class InkMaster_Accounts {
             update_user_meta($user_id, 'inkmaster_kpp', preg_replace('/\D/', '', $_POST['kpp'] ?? ''));
             update_user_meta($user_id, 'inkmaster_ogrn', preg_replace('/\D/', '', $_POST['ogrn'] ?? ''));
             update_user_meta($user_id, 'inkmaster_legal_address', sanitize_text_field($_POST['legal_address'] ?? ''));
+            $bank_name = sanitize_text_field($_POST['bank_name'] ?? '');
+            $bank_bik = preg_replace('/\D/', '', $_POST['bank_bik'] ?? '');
+            $bank_account = preg_replace('/\D/', '', $_POST['bank_account'] ?? '');
+            $bank_corr = preg_replace('/\D/', '', $_POST['bank_corr'] ?? '');
+            if (($bank_bik && strlen($bank_bik) !== 9) || ($bank_account && strlen($bank_account) !== 20) || ($bank_corr && strlen($bank_corr) !== 20) || ($bank_account && !$bank_name)) {
+                $this->redirect(add_query_arg('profile', 'bank', $this->account_url()));
+            }
+            update_user_meta($user_id, 'inkmaster_bank_name', $bank_name);
+            update_user_meta($user_id, 'inkmaster_bank_bik', $bank_bik);
+            update_user_meta($user_id, 'inkmaster_bank_account', $bank_account);
+            update_user_meta($user_id, 'inkmaster_bank_corr', $bank_corr);
         }
         $this->redirect(add_query_arg('profile', 'updated', $this->account_url()));
     }
@@ -377,7 +388,7 @@ final class InkMaster_Accounts {
         echo '<tr><th><label for="inkmaster_account_type">Тип клиента</label></th><td><select name="inkmaster_account_type" id="inkmaster_account_type">';
         echo '<option value="individual"' . selected($type, 'individual', false) . '>Физическое лицо</option><option value="legal"' . selected($type, 'legal', false) . '>Юридическое лицо</option></select></td></tr>';
         echo '<tr><th>Подтверждение email</th><td><label><input type="checkbox" name="inkmaster_email_verified" value="1"' . checked($verified, '1', false) . '> Подтверждён</label></td></tr>';
-        foreach (['billing_phone' => 'Телефон', 'billing_company' => 'Компания', 'inkmaster_inn' => 'ИНН', 'inkmaster_kpp' => 'КПП', 'inkmaster_ogrn' => 'ОГРН', 'inkmaster_legal_address' => 'Юридический адрес'] as $key => $label) {
+        foreach (['billing_phone' => 'Телефон', 'billing_company' => 'Компания', 'inkmaster_inn' => 'ИНН', 'inkmaster_kpp' => 'КПП', 'inkmaster_ogrn' => 'ОГРН', 'inkmaster_legal_address' => 'Юридический адрес', 'inkmaster_bank_name' => 'Банк', 'inkmaster_bank_bik' => 'БИК', 'inkmaster_bank_account' => 'Расчётный счёт', 'inkmaster_bank_corr' => 'Корреспондентский счёт'] as $key => $label) {
             echo '<tr><th><label for="' . esc_attr($key) . '">' . esc_html($label) . '</label></th><td><input class="regular-text" type="text" id="' . esc_attr($key) . '" name="' . esc_attr($key) . '" value="' . esc_attr(get_user_meta($user->ID, $key, true)) . '"></td></tr>';
         }
         if ($verified === '0' && $token) {
@@ -392,7 +403,7 @@ final class InkMaster_Accounts {
         if (!isset($_POST['inkmaster_admin_profile_nonce']) || !wp_verify_nonce($_POST['inkmaster_admin_profile_nonce'], 'inkmaster_admin_profile_' . $user_id)) return;
         update_user_meta($user_id, self::META_TYPE, sanitize_key($_POST['inkmaster_account_type'] ?? 'individual'));
         update_user_meta($user_id, self::META_VERIFIED, isset($_POST['inkmaster_email_verified']) ? '1' : '0');
-        foreach (['billing_phone', 'billing_company', 'inkmaster_inn', 'inkmaster_kpp', 'inkmaster_ogrn', 'inkmaster_legal_address'] as $key) {
+        foreach (['billing_phone', 'billing_company', 'inkmaster_inn', 'inkmaster_kpp', 'inkmaster_ogrn', 'inkmaster_legal_address', 'inkmaster_bank_name', 'inkmaster_bank_bik', 'inkmaster_bank_account', 'inkmaster_bank_corr'] as $key) {
             if (isset($_POST[$key])) update_user_meta($user_id, $key, sanitize_text_field($_POST[$key]));
         }
     }
