@@ -1,0 +1,4 @@
+.ink-captcha label { font-weight: 600; }
+.ink-captcha input { margin-top: 7px; }
+.ink-captcha input[name="inkmaster_captcha_answer"] { max-width: 140px; }
+#login_error { max-width: 360px; }
