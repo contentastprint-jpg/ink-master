@@ -98,3 +98,21 @@
   .ink-cabinet-help { display: block; }
   .ink-cabinet-help h2 { margin-top: 10px; }
 }
+
+
+.ink-org-search { position: relative; }
+.ink-org-help { color: #7a858d; font-size: 10px; font-weight: 400; }
+.ink-org-suggestions { position: absolute; top: calc(100% - 20px); right: 0; left: 0; z-index: 30; max-height: 310px; overflow-y: auto; padding: 6px; border: 1px solid var(--ink-border); border-radius: 10px; background: #fff; box-shadow: 0 15px 35px rgba(20, 35, 45, .16); }
+.ink-org-option { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 11px; border: 0; border-radius: 7px; background: #fff; color: #141414; text-align: left; cursor: pointer; }
+.ink-org-option:hover, .ink-org-option:focus { background: #e9f7fd; }
+.ink-org-option strong { font-size: 12px; line-height: 1.4; }
+.ink-org-option span { color: #68727c; font-size: 10px; }
+.ink-org-message { padding: 12px; color: #68727c; font-size: 11px; }
+.ink-password-field { position: relative; display: block; }
+.ink-password-field input { padding-right: 83px; }
+.ink-password-toggle { position: absolute; top: 50%; right: 7px; padding: 5px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-accent); font-size: 10px; font-weight: 700; cursor: pointer; transform: translateY(-50%); }
+.ink-password-toggle:hover { background: #e9f7fd; }
+.ink-password-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 3px 0 14px; }
+.ink-generate-password, .ink-copy-password { padding: 6px 9px; border: 1px solid var(--ink-border); border-radius: 6px; background: #f4f6f8; color: var(--ink-accent); font-size: 10px; font-weight: 700; cursor: pointer; }
+.ink-generate-password:hover, .ink-copy-password:hover { border-color: var(--ink-cyan); background: #e9f7fd; }
+.ink-generated-password { display: block; flex-basis: 100%; overflow-x: auto; padding: 8px 10px; border-radius: 6px; background: #141414; color: #29abe2; font-size: 12px; white-space: nowrap; }

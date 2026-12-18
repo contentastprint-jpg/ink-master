@@ -2,14 +2,14 @@
 /**
  * Plugin Name: InkMaster Accounts
  * Description: Регистрация B2C/B2B, подтверждение email, капча при входе и кабинеты клиентов.
- * Version: 1.0.3
+ * Version: 1.0.5
  * Requires Plugins: woocommerce
  */
 
 if (!defined('ABSPATH')) exit;
 
 final class InkMaster_Accounts {
-    const VERSION = '1.0.3';
+    const VERSION = '1.0.5';
     const META_TYPE = 'inkmaster_account_type';
     const META_VERIFIED = 'inkmaster_email_verified';
     const META_TOKEN = 'inkmaster_activation_token';
@@ -19,6 +19,7 @@ final class InkMaster_Accounts {
         register_activation_hook(__FILE__, [$this, 'activate']);
         add_action('init', [$this, 'register_shortcodes']);
         add_action('wp_enqueue_scripts', [$this, 'assets']);
+        add_action('rest_api_init', [$this, 'organization_route']);
         add_action('login_enqueue_scripts', [$this, 'login_assets']);
         add_action('login_form', [$this, 'captcha_field']);
         add_action('woocommerce_login_form', [$this, 'captcha_field']);
@@ -72,6 +73,10 @@ final class InkMaster_Accounts {
         if (!function_exists('is_account_page') || (!is_account_page() && !is_page('registraciya'))) return;
         wp_enqueue_style('inkmaster-accounts', plugin_dir_url(__FILE__) . 'assets/accounts.css', [], self::VERSION);
         wp_enqueue_script('inkmaster-accounts', plugin_dir_url(__FILE__) . 'assets/accounts.js', [], self::VERSION, true);
+        wp_localize_script('inkmaster-accounts', 'InkMasterOrganizations', [
+            'url' => rest_url('inkmaster/v1/organizations'),
+            'nonce' => wp_create_nonce('inkmaster_org_search'),
+        ]);
     }
 
     public function login_assets() {
@@ -307,6 +312,59 @@ final class InkMaster_Accounts {
         ob_start();
         include plugin_dir_path(__FILE__) . 'templates/dashboard.php';
         return ob_get_clean();
+    }
+
+    public function organization_route() {
+        register_rest_route('inkmaster/v1', '/organizations', [
+            'methods' => 'GET',
+            'permission_callback' => function (WP_REST_Request $request) {
+                return (bool) wp_verify_nonce($request->get_param('nonce'), 'inkmaster_org_search');
+            },
+            'callback' => [$this, 'search_organizations'],
+        ]);
+    }
+
+    public function search_organizations(WP_REST_Request $request) {
+        $query = trim(sanitize_text_field($request->get_param('query')));
+        if (mb_strlen($query) < 3) return ['items' => []];
+        $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $rate_key = 'inkmaster_org_' . md5($ip);
+        if ((int) get_transient($rate_key) >= 30) {
+            return new WP_Error('rate_limit', 'Слишком много запросов. Попробуйте через несколько минут.', ['status' => 429]);
+        }
+        set_transient($rate_key, ((int) get_transient($rate_key)) + 1, 10 * MINUTE_IN_SECONDS);
+        $response = wp_remote_post('https://egrul.nalog.gov.ru/', [
+            'timeout' => 12,
+            'headers' => ['User-Agent' => 'InkMaster Organization Search/1.0'],
+            'body' => ['query' => $query],
+        ]);
+        if (is_wp_error($response)) {
+            return new WP_Error('source_unavailable', 'Сервис ЕГРЮЛ временно недоступен', ['status' => 502]);
+        }
+        $data = json_decode(wp_remote_retrieve_body($response), true);
+        if (empty($data['t'])) return ['items' => []];
+        $url = 'https://egrul.nalog.gov.ru/search-result/' . rawurlencode($data['t']);
+        $result = [];
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            usleep(400000);
+            $response = wp_remote_get($url, ['timeout' => 12]);
+            if (is_wp_error($response)) break;
+            $result = json_decode(wp_remote_retrieve_body($response), true);
+            if (isset($result['rows'])) break;
+        }
+        $items = [];
+        foreach (array_slice($result['rows'] ?? [], 0, 8) as $row) {
+            $items[] = [
+                'name' => sanitize_text_field($row['c'] ?? $row['n'] ?? ''),
+                'full_name' => sanitize_text_field($row['n'] ?? ''),
+                'inn' => sanitize_text_field($row['i'] ?? ''),
+                'kpp' => sanitize_text_field($row['p'] ?? ''),
+                'ogrn' => sanitize_text_field($row['o'] ?? ''),
+                'address' => sanitize_text_field($row['a'] ?? $row['rn'] ?? ''),
+                'region' => sanitize_text_field($row['rn'] ?? ''),
+            ];
+        }
+        return ['items' => $items];
     }
 
     public function admin_profile($user) {

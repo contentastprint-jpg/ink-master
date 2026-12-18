@@ -31,13 +31,14 @@ $email = get_theme_mod('inkmaster_email', 'info@ink-master.ru');
             <h2>Контакты</h2>
             <a class="footer-phone" href="tel:<?php echo esc_attr(preg_replace('/[^+\d]/', '', $phone)); ?>"><?php echo esc_html($phone); ?></a>
             <a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a>
-            <p>Москва, ул. Сергия Радонежского,<br>15–17, стр. 25</p>
-            <span>м. Площадь Ильича / Римская</span>
+            <p>ООО «ТИС КОМПАНИ»<br>105120, Москва, Таганский р-н,<br>ул. Сергия Радонежского, 15–17, стр. 8,<br>помещ. I, ком. 4</p>
+            <span>ИНН 9702010126 · КПП 770901001 · ОГРН 1197746677699</span>
         </div>
     </div>
     <div class="container footer-bottom">
         <span>© <?php echo date('Y'); ?> InkMaster</span>
         <span>Работаем по договору · Счета и закрывающие документы для юрлиц</span>
+        <span class="footer-legal"><a href="<?php echo esc_url(home_url('/politika-konfidencialnosti/')); ?>">Политика конфиденциальности</a> · <a href="<?php echo esc_url(home_url('/polzovatelskoe-soglashenie/')); ?>">Пользовательское соглашение</a></span>
     </div>
 </footer>
 <?php wp_footer(); ?>

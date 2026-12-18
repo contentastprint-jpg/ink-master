@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('INKMASTER_VERSION', '1.4.0');
+define('INKMASTER_VERSION', '1.4.1');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('inkmaster');
@@ -405,8 +405,8 @@ add_action('rest_api_init', function () {
             $name = sanitize_text_field($request->get_param('name'));
             $phone = sanitize_text_field($request->get_param('phone'));
             $digits = preg_replace('/\D/', '', $phone);
-            if (mb_strlen($name) < 2 || strlen($digits) < 10 || strlen($digits) > 15) {
-                return new WP_Error('invalid_customer', 'Укажите имя и корректный телефон', ['status' => 400]);
+            if (mb_strlen($name) < 2 || strlen($digits) < 10 || strlen($digits) > 15 || !$request->get_param('terms')) {
+                return new WP_Error('invalid_customer', 'Укажите имя, телефон и подтвердите согласие на обработку данных', ['status' => 400]);
             }
             $product = wc_get_product($product_id);
             $assortment = get_post_meta($product_id, '_assortment', true);

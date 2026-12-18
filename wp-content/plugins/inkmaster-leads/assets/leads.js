@@ -6,6 +6,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
+    if (!form.elements.terms.checked) {
+      status.className = 'ink-lead-status is-error';
+      status.textContent = 'Подтвердите согласие на обработку персональных данных и принятие Пользовательского соглашения.';
+      form.elements.terms.focus();
+      return;
+    }
     button.disabled = true;
     status.className = 'ink-lead-status';
     status.textContent = 'Отправляем заявку…';

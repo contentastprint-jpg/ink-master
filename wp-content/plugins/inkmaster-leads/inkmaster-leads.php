@@ -2,13 +2,13 @@
 /**
  * Plugin Name: InkMaster Leads
  * Description: Форма заявки для бизнеса с сохранением лидов и точкой интеграции с Bitrix24.
- * Version: 1.0.0
+ * Version: 1.0.1
  */
 
 if (!defined('ABSPATH')) exit;
 
 final class InkMaster_Leads {
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
 
     public function __construct() {
         add_action('init', [$this, 'register_lead_type']);

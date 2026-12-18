@@ -16,7 +16,8 @@ $notices = [
     'activation_expired' => ['error', 'Срок действия ссылки истёк. Запросите новое письмо.'],
 ];
 $privacy_id = (int) get_option('wp_page_for_privacy_policy');
-$privacy_url = $privacy_id ? get_permalink($privacy_id) : '';
+$privacy_url = $privacy_id ? get_permalink($privacy_id) : home_url('/politika-konfidencialnosti/');
+$agreement_url = home_url('/polzovatelskoe-soglashenie/');
 ?>
 <div class="ink-auth" data-active-type="<?php echo esc_attr($active_type); ?>">
     <div class="ink-auth-heading">
@@ -79,11 +80,16 @@ $privacy_url = $privacy_id ? get_permalink($privacy_id) : '';
                         <label>Фамилия *<input type="text" name="last_name" autocomplete="family-name" required></label>
                         <label>Email *<input type="email" name="email" autocomplete="email" required></label>
                         <label>Телефон<input type="tel" name="phone" autocomplete="tel"></label>
-                        <label>Пароль, минимум 8 символов *<input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
-                        <label>Повторите пароль *<input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required></label>
+                        <label>Пароль, минимум 8 символов *<span class="ink-password-field"><input type="password" name="password" minlength="8" autocomplete="new-password" required><button class="ink-password-toggle" type="button" aria-label="Показать пароль">Показать</button></span></label>
+                        <label>Повторите пароль *<span class="ink-password-field"><input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required><button class="ink-password-toggle" type="button" aria-label="Показать пароль">Показать</button></span></label>
+                    </div>
+                    <div class="ink-password-tools">
+                        <button class="ink-generate-password" type="button">Сгенерировать надёжный пароль</button>
+                        <button class="ink-copy-password" type="button" hidden>Скопировать</button>
+                        <code class="ink-generated-password" hidden></code>
                     </div>
                     <input class="ink-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required> Согласен на обработку персональных данных<?php if ($privacy_url) : ?> и с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank">политикой конфиденциальности</a><?php endif; ?>.</label>
+                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required> Согласен на обработку персональных данных в соответствии с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url($agreement_url); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</label>
                     <button class="ink-button" type="submit">Зарегистрироваться</button>
                     <small>После регистрации мы отправим письмо для подтверждения email.</small>
                 </form>
@@ -95,7 +101,11 @@ $privacy_url = $privacy_id ? get_permalink($privacy_id) : '';
                     <input type="hidden" name="account_type" value="legal">
                     <?php wp_nonce_field('inkmaster_register_legal', 'inkmaster_register_nonce'); ?>
                     <div class="ink-form-grid">
-                        <label class="ink-field-wide">Название организации или ИП *<input type="text" name="company" autocomplete="organization" required></label>
+                        <label class="ink-field-wide ink-org-search">Название организации или ИП *
+                            <input type="text" name="company" id="legal-company" autocomplete="off" aria-autocomplete="list" aria-controls="org-suggestions" required>
+                            <div class="ink-org-suggestions" id="org-suggestions" role="listbox" hidden></div>
+                            <small class="ink-org-help">Начните вводить название или ИНН — данные подставятся из ЕГРЮЛ</small>
+                        </label>
                         <label>ИНН, 10 или 12 цифр *<input type="text" name="inn" inputmode="numeric" pattern="[0-9]{10,12}" required></label>
                         <label>КПП<input type="text" name="kpp" inputmode="numeric" pattern="[0-9]{9}"></label>
                         <label>ОГРН / ОГРНИП<input type="text" name="ogrn" inputmode="numeric"></label>
@@ -104,11 +114,16 @@ $privacy_url = $privacy_id ? get_permalink($privacy_id) : '';
                         <label>Контактное лицо *<input type="text" name="first_name" autocomplete="given-name" required></label>
                         <label>Фамилия *<input type="text" name="last_name" autocomplete="family-name" required></label>
                         <label>Email *<input type="email" name="email" autocomplete="email" required></label>
-                        <label>Пароль, минимум 8 символов *<input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
-                        <label>Повторите пароль *<input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required></label>
+                        <label>Пароль, минимум 8 символов *<span class="ink-password-field"><input type="password" name="password" minlength="8" autocomplete="new-password" required><button class="ink-password-toggle" type="button" aria-label="Показать пароль">Показать</button></span></label>
+                        <label>Повторите пароль *<span class="ink-password-field"><input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required><button class="ink-password-toggle" type="button" aria-label="Показать пароль">Показать</button></span></label>
+                    </div>
+                    <div class="ink-password-tools">
+                        <button class="ink-generate-password" type="button">Сгенерировать надёжный пароль</button>
+                        <button class="ink-copy-password" type="button" hidden>Скопировать</button>
+                        <code class="ink-generated-password" hidden></code>
                     </div>
                     <input class="ink-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required> Согласен на обработку данных компании<?php if ($privacy_url) : ?> и с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank">политикой конфиденциальности</a><?php endif; ?>.</label>
+                    <label class="ink-checkbox"><input type="checkbox" name="terms" value="1" required> Согласен на обработку данных компании в соответствии с <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url($agreement_url); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</label>
                     <button class="ink-button" type="submit">Зарегистрировать компанию</button>
                     <small>После регистрации мы отправим письмо для подтверждения email.</small>
                 </form>

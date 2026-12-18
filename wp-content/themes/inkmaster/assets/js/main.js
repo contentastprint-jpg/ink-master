@@ -214,6 +214,12 @@ document.addEventListener('DOMContentLoaded', function () {
       event.preventDefault();
       var button = form.querySelector('.quick-order-submit');
       var status = form.querySelector('.quick-order-status');
+      if (!form.elements.terms.checked) {
+        status.className = 'quick-order-status is-error';
+        status.textContent = 'Подтвердите согласие на обработку персональных данных и принятие Пользовательского соглашения.';
+        form.elements.terms.focus();
+        return;
+      }
       button.disabled = true;
       status.className = 'quick-order-status';
       status.textContent = 'Создаём заказ…';
@@ -226,6 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
           quantity: form.elements.quantity.value,
           name: form.elements.name.value,
           phone: form.elements.phone.value,
+          terms: form.elements.terms.checked ? 1 : 0,
           website: form.elements.website.value
         })
       }).then(function (response) {

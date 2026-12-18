@@ -19,7 +19,7 @@
             <label>Комментарий<textarea name="message" rows="4" placeholder="Количество принтеров, интересующие товары или услуги"></textarea></label>
         </div>
         <input class="ink-lead-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="ink-lead-terms"><input type="checkbox" name="terms" value="1" required> Согласен на обработку персональных данных.</label>
+        <label class="ink-lead-terms"><input type="checkbox" name="terms" value="1" required> Согласен на обработку персональных данных в соответствии с <a href="<?php echo esc_url(home_url('/politika-konfidencialnosti/')); ?>" target="_blank" rel="noopener">Политикой конфиденциальности</a> и принимаю <a href="<?php echo esc_url(home_url('/polzovatelskoe-soglashenie/')); ?>" target="_blank" rel="noopener">Пользовательское соглашение</a>.</label>
         <button class="ink-lead-submit" type="submit">Отправить заявку <span>→</span></button>
         <div class="ink-lead-status" role="status" aria-live="polite"></div>
     </form>
