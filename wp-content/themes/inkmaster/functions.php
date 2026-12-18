@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('INKMASTER_VERSION', '1.3.3');
+define('INKMASTER_VERSION', '1.4.0');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('inkmaster');
@@ -25,6 +25,10 @@ add_action('after_setup_theme', function () {
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('inkmaster-style', get_stylesheet_uri(), [], INKMASTER_VERSION);
     wp_enqueue_script('inkmaster-js', get_template_directory_uri() . '/assets/js/main.js', [], INKMASTER_VERSION, true);
+    wp_localize_script('inkmaster-js', 'InkMasterQuickOrder', [
+        'url' => rest_url('inkmaster/v1/quick-order'),
+        'nonce' => wp_create_nonce('inkmaster_quick_order'),
+    ]);
 });
 
 /** Тип записи «Товар» + поля маркетплейсов (CPT регистрируем только если нет WooCommerce) */
@@ -374,3 +378,64 @@ add_action('wp_head', function () {
     ];
     echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
 }, 2);
+
+
+add_action('rest_api_init', function () {
+    register_rest_route('inkmaster/v1', '/quick-order', [
+        'methods' => 'POST',
+        'permission_callback' => function (WP_REST_Request $request) {
+            return (bool) wp_verify_nonce($request->get_param('nonce'), 'inkmaster_quick_order');
+        },
+        'callback' => function (WP_REST_Request $request) {
+            if (!class_exists('WooCommerce')) {
+                return new WP_Error('woocommerce_unavailable', 'Магазин временно недоступен', ['status' => 503]);
+            }
+            if (!empty($request->get_param('website'))) {
+                return new WP_Error('invalid_request', 'Не удалось отправить заказ', ['status' => 400]);
+            }
+            $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $rate_key = 'inkmaster_quick_order_' . md5($ip);
+            if ((int) get_transient($rate_key) >= 5) {
+                return new WP_Error('rate_limit', 'Слишком много заказов подряд. Попробуйте позже.', ['status' => 429]);
+            }
+            set_transient($rate_key, ((int) get_transient($rate_key)) + 1, 10 * MINUTE_IN_SECONDS);
+
+            $product_id = absint($request->get_param('product_id'));
+            $quantity = min(99, max(1, absint($request->get_param('quantity'))));
+            $name = sanitize_text_field($request->get_param('name'));
+            $phone = sanitize_text_field($request->get_param('phone'));
+            $digits = preg_replace('/\D/', '', $phone);
+            if (mb_strlen($name) < 2 || strlen($digits) < 10 || strlen($digits) > 15) {
+                return new WP_Error('invalid_customer', 'Укажите имя и корректный телефон', ['status' => 400]);
+            }
+            $product = wc_get_product($product_id);
+            $assortment = get_post_meta($product_id, '_assortment', true);
+            $available = $product && $product->is_purchasable()
+                && get_post_meta($product_id, '_inkmaster_hidden', true) !== '1'
+                && ($assortment === '' || $assortment === 'В наличии' || $assortment === 'Под заказ');
+            if (!$available) {
+                return new WP_Error('product_unavailable', 'Этот товар сейчас недоступен для заказа', ['status' => 400]);
+            }
+            try {
+                $order = wc_create_order([
+                    'customer_id' => get_current_user_id(),
+                    'status' => 'on-hold',
+                ]);
+                $order->add_product($product, $quantity);
+                $order->set_billing_first_name($name);
+                $order->set_billing_phone($phone);
+                $order->set_customer_note('Заказ в один клик. Связаться с покупателем по телефону.');
+                $order->calculate_totals();
+                $order->save();
+                return [
+                    'success' => true,
+                    'order_id' => $order->get_id(),
+                    'order_number' => $order->get_order_number(),
+                    'message' => 'Заказ № ' . $order->get_order_number() . ' создан. Менеджер свяжется с вами для подтверждения.',
+                ];
+            } catch (Exception $e) {
+                return new WP_Error('order_failed', 'Не удалось создать заказ. Попробуйте ещё раз или позвоните нам.', ['status' => 500]);
+            }
+        },
+    ]);
+});

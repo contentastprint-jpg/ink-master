@@ -194,4 +194,56 @@ document.addEventListener('DOMContentLoaded', function () {
   searchInput.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') clearSuggestions();
   });
+
+  document.querySelectorAll('.quick-order-toggle').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (!panel) return;
+      var open = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!open));
+      panel.hidden = open;
+      if (!open) {
+        var nameInput = panel.querySelector('input[name="name"]');
+        if (nameInput) nameInput.focus();
+      }
+    });
+  });
+
+  document.querySelectorAll('.quick-order-form').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var button = form.querySelector('.quick-order-submit');
+      var status = form.querySelector('.quick-order-status');
+      button.disabled = true;
+      status.className = 'quick-order-status';
+      status.textContent = 'Создаём заказ…';
+      fetch(InkMasterQuickOrder.url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          nonce: InkMasterQuickOrder.nonce,
+          product_id: form.dataset.productId,
+          quantity: form.elements.quantity.value,
+          name: form.elements.name.value,
+          phone: form.elements.phone.value,
+          website: form.elements.website.value
+        })
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok) throw new Error(data.message || 'Не удалось создать заказ');
+          return data;
+        });
+      }).then(function (data) {
+        status.className = 'quick-order-status is-success';
+        status.textContent = data.message;
+        form.reset();
+        form.elements.quantity.value = 1;
+      }).catch(function (error) {
+        status.className = 'quick-order-status is-error';
+        status.textContent = error.message;
+      }).finally(function () {
+        button.disabled = false;
+      });
+    });
+  });
 });

@@ -1,7 +1,5 @@
 <?php
-/** Карточка товара InkMaster — структура по мотивам cartridge.ru:
- * галерея | панель покупки (наличие, цена, кнопки маркетплейсов),
- * затем секции: описание, характеристики, совместимость. */
+/** Карточка товара InkMaster: галерея, покупка и отдельный блок маркетплейсов. */
 if (!defined('ABSPATH')) exit;
 get_header();
 
@@ -17,33 +15,24 @@ $in_assortment = $assortment === '' || $assortment === 'В наличии' || $a
 $availability_label = $assortment ?: 'В наличии';
 $avail_class = $in_assortment ? ($assortment === 'Под заказ' ? 'is-order' : 'is-in') : 'is-out';
 $search_query = $sku ?: get_the_title();
+$buy_now_url = get_post_meta(get_the_ID(), '_link_own', true) ?: add_query_arg('add-to-cart', get_the_ID(), home_url('/'));
 $links = [
-    'own'  => [
-        'label' => 'Купить на Ink-master',
-        'url' => get_post_meta(get_the_ID(), '_link_own', true) ?: add_query_arg('add-to-cart', get_the_ID(), home_url('/')),
-        'cls' => 'btn-own',
-        'external' => false,
-    ],
     'wb'   => [
-        'label' => 'Купить на Wildberries',
+        'label' => 'Wildberries',
         'url' => get_post_meta(get_the_ID(), '_link_wb', true) ?: add_query_arg('search', $search_query, 'https://www.wildberries.ru/catalog/0/search.aspx'),
-        'cls' => 'btn-wb',
-        'external' => true,
+        'logo' => 'wildberries.svg',
     ],
     'ozon' => [
-        'label' => 'Купить на Ozon',
+        'label' => 'Ozon',
         'url' => get_post_meta(get_the_ID(), '_link_ozon', true) ?: add_query_arg(['text' => $search_query, 'from_global' => 'true'], 'https://www.ozon.ru/search/'),
-        'cls' => 'btn-ozon',
-        'external' => true,
+        'logo' => 'ozon.svg',
     ],
     'ym'   => [
-        'label' => 'Купить на Яндекс.Маркет',
+        'label' => 'Яндекс.Маркет',
         'url' => get_post_meta(get_the_ID(), '_link_ym', true) ?: add_query_arg('text', $search_query, 'https://market.yandex.ru/search'),
-        'cls' => 'btn-ym',
-        'external' => true,
+        'logo' => 'yandex-market.svg',
     ],
 ];
-$has_links = $in_assortment;
 ?>
 <main class="section product-page">
     <div class="container">
@@ -83,20 +72,30 @@ $has_links = $in_assortment;
                 <?php if ($price) : ?>
                     <div class="product-price"><?php echo esc_html($price); ?> ₽</div>
                 <?php endif; ?>
+                <?php if ($in_assortment) : ?>
+                    <div class="product-purchase-actions">
+                        <a class="product-add-cart" href="<?php echo esc_url($buy_now_url); ?>"><?php echo inkmaster_icon('cart'); ?> Добавить в корзину</a>
+                        <button class="quick-order-toggle" type="button" aria-expanded="false" aria-controls="quick-order-panel">Купить в один клик</button>
+                    </div>
+                    <div class="quick-order-panel" id="quick-order-panel" hidden>
+                        <div class="quick-order-product">
+                            <strong><?php the_title(); ?></strong>
+                            <span><?php echo esc_html($price); ?> ₽</span>
+                        </div>
+                        <form class="quick-order-form" data-product-id="<?php echo esc_attr(get_the_ID()); ?>">
+                            <label>Количество<input type="number" name="quantity" value="1" min="1" max="99" required></label>
+                            <label>Ваше имя<input type="text" name="name" autocomplete="name" placeholder="Имя покупателя" required></label>
+                            <label>Телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7 900 000-00-00" required></label>
+                            <input class="quick-order-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                            <button class="quick-order-submit" type="submit">Купить</button>
+                            <div class="quick-order-status" role="status" aria-live="polite"></div>
+                        </form>
+                    </div>
+                <?php endif; ?>
                 <?php if (!$in_assortment) : ?>
                     <div class="product-reference">Позиция отсутствует в ассортименте — карточка носит справочный характер</div>
                 <?php elseif (!$price) : ?>
                     <div class="product-reference">Справочная карточка: цену и наличие уточняйте у менеджера</div>
-                <?php endif; ?>
-
-                <?php if ($has_links) : ?>
-                <div class="buy-buttons">
-                    <?php foreach ($links as $l) :
-                        if (!$l['url']) continue; ?>
-                        <a class="buy-btn <?php echo esc_attr($l['cls']); ?>" href="<?php echo esc_url($l['url']); ?>"
-                           <?php if ($l['external']) : ?>target="_blank" rel="noopener nofollow"<?php endif; ?>><?php echo esc_html($l['label']); ?></a>
-                    <?php endforeach; ?>
-                </div>
                 <?php endif; ?>
 
                 <div class="product-quick-links">
@@ -111,6 +110,23 @@ $has_links = $in_assortment;
                 </div>
             </aside>
         </div>
+
+        <?php if ($in_assortment) : ?>
+        <section class="marketplace-section">
+            <div class="marketplace-heading">
+                <span class="eyebrow">Другие способы покупки</span>
+                <h2>Купить на маркетплейсах</h2>
+            </div>
+            <div class="marketplace-grid">
+                <?php foreach ($links as $l) : ?>
+                    <a class="marketplace-card" href="<?php echo esc_url($l['url']); ?>" target="_blank" rel="noopener nofollow" aria-label="Купить на <?php echo esc_attr($l['label']); ?>">
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/img/marketplaces/' . $l['logo']); ?>" alt="<?php echo esc_attr($l['label']); ?>" loading="lazy">
+                        <span>Перейти к товару ↗</span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php endif; ?>
 
         <!-- Секции -->
         <?php if (get_the_content()) : ?>

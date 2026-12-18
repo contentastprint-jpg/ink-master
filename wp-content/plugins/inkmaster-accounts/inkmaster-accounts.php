@@ -2,14 +2,14 @@
 /**
  * Plugin Name: InkMaster Accounts
  * Description: Регистрация B2C/B2B, подтверждение email, капча при входе и кабинеты клиентов.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires Plugins: woocommerce
  */
 
 if (!defined('ABSPATH')) exit;
 
 final class InkMaster_Accounts {
-    const VERSION = '1.0.2';
+    const VERSION = '1.0.3';
     const META_TYPE = 'inkmaster_account_type';
     const META_VERIFIED = 'inkmaster_email_verified';
     const META_TOKEN = 'inkmaster_activation_token';
@@ -288,10 +288,10 @@ final class InkMaster_Accounts {
     }
 
     public function account_shortcode() {
-        if (!is_user_logged_in()) return $this->auth_shortcode();
         if (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url()) {
             return do_shortcode('[woocommerce_my_account]');
         }
+        if (!is_user_logged_in()) return $this->auth_shortcode();
         $user = wp_get_current_user();
         $type = get_user_meta($user->ID, self::META_TYPE, true) ?: 'individual';
         $orders = function_exists('wc_get_orders') ? wc_get_orders([
